@@ -8,6 +8,7 @@ import Modal from "../components/Modal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import FormField from "../components/FormField";
 import ImageUploadField from "../components/ImageUploadField";
+import ImageLightbox from "../components/ImageLightbox";
 import { categoriesApi } from "../../api/admin";
 import { categoryFormSchema } from "../schemas";
 import { imageUrl } from "../../api/client";
@@ -75,6 +76,7 @@ export default function Categories() {
   const [modalItem, setModalItem] = useState(undefined); // undefined = closed, null = create, object = edit
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [serverError, setServerError] = useState("");
+  const [previewImage, setPreviewImage] = useState(null);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
 
@@ -130,25 +132,39 @@ export default function Categories() {
           {
             key: "image",
             label: "",
-            render: (row) => (
-              <div className="h-10 w-10 overflow-hidden rounded-md bg-gray-100">
-                {row.image && <img src={imageUrl(row.image)} alt="" className="h-full w-full object-cover" />}
-              </div>
-            ),
+            render: (row) =>
+              row.image ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage({ src: imageUrl(row.image), alt: row.displayName })}
+                  className="block h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 transition-all hover:scale-105 hover:shadow-md"
+                  aria-label={`View ${row.displayName} image`}
+                >
+                  <img src={imageUrl(row.image)} alt="" className="h-full w-full object-cover" />
+                </button>
+              ) : (
+                <div className="h-14 w-14 shrink-0 rounded-xl border border-gray-200 bg-gray-100" />
+              ),
           },
-          { key: "displayName", label: "Name" },
+          { key: "displayName", label: "Name", render: (row) => <span className="font-semibold text-gray-900">{row.displayName}</span> },
           { key: "slug", label: "Slug" },
           { key: "sortOrder", label: "Order" },
           {
             key: "isActive",
             label: "Status",
             render: (row) => (
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                 {row.isActive ? "Active" : "Hidden"}
               </span>
             ),
           },
         ]}
+      />
+
+      <ImageLightbox
+        src={previewImage?.src}
+        alt={previewImage?.alt}
+        onClose={() => setPreviewImage(null)}
       />
 
       <Modal open={modalItem !== undefined} onClose={() => setModalItem(undefined)} title={modalItem ? "Edit Category" : "Add Category"}>
