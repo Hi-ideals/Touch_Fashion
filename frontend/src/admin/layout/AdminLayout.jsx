@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
-import { Menu, X, LogOut, ExternalLink } from "lucide-react";
+import { Menu, X, LogOut, ExternalLink, ChevronDown } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../hooks/usePublicData";
 import { imageUrl } from "../../api/client";
@@ -9,9 +9,8 @@ import { navItems } from "./navItems";
 const ROLE_LABEL = { SUPER_ADMIN: "Admin", ADMIN: "Admin", EDITOR: "Editor" };
 
 function SidebarContent({ onNavigate, onClose }) {
-  const { admin, hasRole, logout } = useAuth();
+  const { hasRole } = useAuth();
   const { data: settings } = useSettings();
-  const initial = (admin?.name || "A").trim().charAt(0).toUpperCase();
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#1e2d52] via-[#16223f] to-[#0d1730]">
@@ -41,7 +40,7 @@ function SidebarContent({ onNavigate, onClose }) {
         )}
       </div>
 
-      <nav className="relative flex-1 space-y-1.5 overflow-y-auto px-3 py-6">
+      <nav className="scrollbar-hide relative flex-1 space-y-1.5 overflow-y-auto px-3 py-6">
         {navItems
           .filter((item) => item.roles === null || hasRole(...item.roles))
           .map((item) => (
@@ -67,24 +66,54 @@ function SidebarContent({ onNavigate, onClose }) {
             </NavLink>
           ))}
       </nav>
+    </div>
+  );
+}
 
-      <div className="relative border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 px-3.5 py-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shadow-md">
-            {initial}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-white">{admin?.name}</p>
-            <p className="text-xs font-medium text-slate-400">{ROLE_LABEL[admin?.role] || admin?.role}</p>
+function ProfileMenu() {
+  const { admin, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const initial = (admin?.name || "A").trim().charAt(0).toUpperCase();
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-gray-100"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white shadow-sm">
+          {initial}
+        </span>
+        <span className="hidden text-left sm:block">
+          <span className="block text-sm font-bold leading-tight text-gray-900">{admin?.name}</span>
+          <span className="block text-xs font-medium text-gray-500">{ROLE_LABEL[admin?.role] || admin?.role}</span>
+        </span>
+        <ChevronDown size={16} className={`text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white py-1.5 shadow-xl">
+          <div className="border-b border-gray-100 px-3.5 py-2.5 sm:hidden">
+            <p className="truncate text-sm font-bold text-gray-900">{admin?.name}</p>
+            <p className="text-xs font-medium text-gray-500">{ROLE_LABEL[admin?.role] || admin?.role}</p>
           </div>
+          <button
+            onClick={logout}
+            className="flex w-full items-center gap-2 px-3.5 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
+          >
+            <LogOut size={16} /> Log out
+          </button>
         </div>
-        <button
-          onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10"
-        >
-          <LogOut size={16} /> Log out
-        </button>
-      </div>
+      )}
     </div>
   );
 }
@@ -93,8 +122,8 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-white to-brand-50/40">
-      {/* Desktop sidebar */}
+    <div className="flex h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-white to-brand-50/40">
+      {/* Desktop sidebar - pinned to the viewport, independent of main content scroll */}
       <aside className="hidden w-64 shrink-0 lg:block">
         <SidebarContent />
       </aside>
@@ -115,16 +144,19 @@ export default function AdminLayout() {
             <Menu size={22} />
           </button>
           <span className="text-sm font-medium text-gray-500 lg:hidden">Admin Panel</span>
-          <Link
-            to="/"
-            target="_blank"
-            className="ml-auto flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
-          >
-            View site <ExternalLink size={14} />
-          </Link>
+          <div className="ml-auto flex items-center gap-3">
+            <Link
+              to="/"
+              target="_blank"
+              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+            >
+              View site <ExternalLink size={14} />
+            </Link>
+            <ProfileMenu />
+          </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
           <Outlet />
         </main>
       </div>
