@@ -30,8 +30,32 @@ const upload = multer({
   },
 });
 
+const SPREADSHEET_MIME = new Set([
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-excel",
+]);
+
+// For the bulk-import endpoint, which accepts one spreadsheet (field "file")
+// alongside a batch of images (field "images") in the same request.
+const bulkImportUpload = multer({
+  storage,
+  limits: { fileSize: maxUploadMb * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.fieldname === "file") {
+      if (!SPREADSHEET_MIME.has(file.mimetype)) {
+        return cb(new Error("The product sheet must be a .xlsx file"));
+      }
+      return cb(null, true);
+    }
+    if (!ALLOWED_MIME.has(file.mimetype)) {
+      return cb(new Error("Unsupported image file type"));
+    }
+    cb(null, true);
+  },
+});
+
 function publicPathFor(filename) {
   return `/images/uploads/${filename}`;
 }
 
-module.exports = { upload, publicPathFor };
+module.exports = { upload, bulkImportUpload, publicPathFor };

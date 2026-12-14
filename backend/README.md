@@ -71,6 +71,8 @@ Enforced server-side per-route via `requireAuth` + `requireRole(...)` middleware
 | GET/POST/PUT/DELETE | `/api/admin/categories[/:id]` | ADMIN (delete blocked with 409 while the category still has products) |
 | GET/POST/PUT/DELETE | `/api/admin/products[/:id]` | ADMIN, EDITOR |
 | POST/DELETE | `/api/admin/products/:id/images[/:imageId]` | ADMIN, EDITOR |
+| GET | `/api/admin/products/bulk-import/template` | ADMIN, EDITOR — downloads a sample `.xlsx` (product columns + a "Valid Category Slugs" reference sheet) |
+| POST | `/api/admin/products/bulk-import` (multipart fields `file` + `images`) | ADMIN, EDITOR — creates/updates up to ~100 products from the filled-in sheet; each row's "Image Filename" is matched by original filename to one of the attached `images`. Returns a per-row created/updated/failed report |
 | GET/POST/PUT/DELETE | `/api/admin/hero-slides[/:id]` | ADMIN |
 | GET/POST/PUT/DELETE | `/api/admin/testimonials[/:id]` | ADMIN |
 | GET/POST/PUT/DELETE | `/api/admin/faqs[/:id]` | ADMIN, EDITOR |

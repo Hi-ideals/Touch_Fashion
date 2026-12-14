@@ -27,6 +27,27 @@ export const productsApi = {
   addImage: (id, data) => api.post(`/admin/products/${id}/images`, data).then((r) => r.data),
   removeImage: (id, imageId) =>
     api.delete(`/admin/products/${id}/images/${imageId}`).then((r) => r.data),
+
+  downloadBulkImportTemplate: async () => {
+    const res = await api.get("/admin/products/bulk-import/template", { responseType: "blob" });
+    const url = window.URL.createObjectURL(res.data);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "product-bulk-import-template.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  bulkImport: (excelFile, imageFiles) => {
+    const form = new FormData();
+    form.append("file", excelFile);
+    [...(imageFiles || [])].forEach((f) => form.append("images", f));
+    return api
+      .post("/admin/products/bulk-import", form, { headers: { "Content-Type": "multipart/form-data" } })
+      .then((r) => r.data);
+  },
 };
 
 export const pagesApi = {

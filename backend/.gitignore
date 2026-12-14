@@ -1,2 +1,5 @@
 node_modules/
 .env
+
+# Admin-uploaded runtime content - not source, never committed.
+public/images/uploads/*

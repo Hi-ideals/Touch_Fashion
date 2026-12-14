@@ -67,3 +67,21 @@ body {
   border-color: var(--color-brand-500);
   box-shadow: 0 0 0 3px var(--color-brand-100);
 }
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee-scroll linear infinite;
+}
+
+.marquee-track:hover,
+.marquee-paused {
+  animation-play-state: paused;
+}

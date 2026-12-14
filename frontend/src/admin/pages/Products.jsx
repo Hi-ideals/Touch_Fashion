@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Search } from "lucide-react";
+import { Search, FileSpreadsheet } from "lucide-react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import DataTable from "../components/DataTable";
 import Modal from "../components/Modal";
@@ -10,6 +10,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import FormField from "../components/FormField";
 import ImageUploadField from "../components/ImageUploadField";
 import ProductGallery from "../components/ProductGallery";
+import BulkImportModal from "../components/BulkImportModal";
 import { productsApi } from "../../api/admin";
 import { productFormSchema } from "../schemas";
 import { imageUrl } from "../../api/client";
@@ -98,6 +99,7 @@ export default function Products() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [serverError, setServerError] = useState("");
   const [loadingEdit, setLoadingEdit] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
 
   // Public (not /api/admin/categories) so EDITOR - who can manage products but
   // not categories - can still see the list to assign products to a category.
@@ -168,7 +170,18 @@ export default function Products() {
 
   return (
     <div>
-      <AdminPageHeader title="Products" onAdd={() => setModalItem(null)} />
+      <AdminPageHeader
+        title="Products"
+        onAdd={() => setModalItem(null)}
+        actions={
+          <button
+            onClick={() => setBulkImportOpen(true)}
+            className="flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <FileSpreadsheet size={16} /> Bulk Import
+          </button>
+        }
+      />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <select
@@ -247,6 +260,12 @@ export default function Products() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => deleteMutation.mutate(deleteTarget.id)}
         confirming={deleteMutation.isPending}
+      />
+
+      <BulkImportModal
+        open={bulkImportOpen}
+        onClose={() => setBulkImportOpen(false)}
+        onImported={invalidate}
       />
     </div>
   );

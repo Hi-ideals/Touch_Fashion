@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import SeoHead from "../components/seo/SeoHead";
 import HeroSlider from "../components/home/HeroSlider";
+import TrustMarquee from "../components/home/TrustMarquee";
 import OneBrandSection from "../components/home/OneBrandSection";
 import CategoriesGrid from "../components/home/CategoriesGrid";
 import WhyChooseUs from "../components/home/WhyChooseUs";
@@ -33,33 +34,7 @@ export default function Home() {
       ) : (
         <>
           <HeroSlider slides={slides} />
-
-          {settings && (
-            <div className="bg-white py-6 shadow-sm">
-              <div className="container-page grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
-                {settings.isoCertification && (
-                  <div>
-                    <p className="text-lg font-bold text-brand-800">{settings.isoCertification}</p>
-                    <p className="text-xs text-gray-500">Certified</p>
-                  </div>
-                )}
-                {settings.yearsExperience && (
-                  <div>
-                    <p className="text-lg font-bold text-brand-800">{settings.yearsExperience}</p>
-                    <p className="text-xs text-gray-500">Years of Experience</p>
-                  </div>
-                )}
-                <div>
-                  <p className="text-lg font-bold text-brand-800">Pan India</p>
-                  <p className="text-xs text-gray-500">Delivery</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold text-brand-800">Custom</p>
-                  <p className="text-xs text-gray-500">Logo Branding</p>
-                </div>
-              </div>
-            </div>
-          )}
+          <TrustMarquee settings={settings} />
 
           <OneBrandSection categories={categories} />
           {SHOW_CATEGORIES_GRID && <CategoriesGrid categories={categories} />}
