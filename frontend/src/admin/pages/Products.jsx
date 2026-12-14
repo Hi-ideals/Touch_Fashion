@@ -1,0 +1,253 @@
+import { useMemo, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Search } from "lucide-react";
+import AdminPageHeader from "../components/AdminPageHeader";
+import DataTable from "../components/DataTable";
+import Modal from "../components/Modal";
+import ConfirmDialog from "../components/ConfirmDialog";
+import FormField from "../components/FormField";
+import ImageUploadField from "../components/ImageUploadField";
+import ProductGallery from "../components/ProductGallery";
+import { productsApi } from "../../api/admin";
+import { productFormSchema } from "../schemas";
+import { imageUrl } from "../../api/client";
+import { useCategories } from "../../hooks/usePublicData";
+
+function ProductForm({ item, categories, onSubmit, onCancel, saving, serverError }) {
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: item
+      ? { ...item, categoryId: item.categoryId }
+      : { isActive: true, sortOrder: 0, categoryId: categories?.[0]?.id },
+  });
+
+  const [images, setImages] = useState(item?.images || []);
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <FormField label="Category *" error={errors.categoryId} full>
+        <select {...register("categoryId")} className="form-input">
+          {categories?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.displayName}
+            </option>
+          ))}
+        </select>
+      </FormField>
+      <FormField label="Name *" error={errors.name} full>
+        <input {...register("name")} className="form-input" />
+      </FormField>
+      <FormField label="Slug *" error={errors.slug} full hint="used in the product URL">
+        <input {...register("slug")} className="form-input" />
+      </FormField>
+      <FormField label="Main Image *" error={errors.img} full>
+        <ImageUploadField value={watch("img")} onChange={(v) => setValue("img", v, { shouldValidate: true })} />
+      </FormField>
+      <FormField label="Description" error={errors.description} full>
+        <textarea {...register("description")} rows={3} className="form-input" />
+      </FormField>
+      <FormField label="Min. Order Qty" error={errors.minOrderQty} hint="e.g. 300 pieces">
+        <input {...register("minOrderQty")} className="form-input" />
+      </FormField>
+      <FormField label="Delivery Time" error={errors.deliveryDays} hint="e.g. 20-25 working days">
+        <input {...register("deliveryDays")} className="form-input" />
+      </FormField>
+      <FormField label="Sort Order" error={errors.sortOrder}>
+        <input type="number" {...register("sortOrder")} className="form-input" />
+      </FormField>
+      <FormField>
+        <label className="mt-7 flex items-center gap-2 text-sm text-gray-700">
+          <input type="checkbox" {...register("isActive")} className="h-4 w-4 rounded border-gray-300" />
+          Active (visible on the site)
+        </label>
+      </FormField>
+
+      {item?.id && (
+        <div className="sm:col-span-2">
+          <ProductGallery productId={item.id} images={images} onChange={setImages} />
+        </div>
+      )}
+
+      {serverError && <p className="sm:col-span-2 text-sm text-red-600">{serverError}</p>}
+
+      <div className="flex justify-end gap-2 sm:col-span-2">
+        <button type="button" onClick={onCancel} className="rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" disabled={saving} className="rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+          {saving ? "Saving..." : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export default function Products() {
+  const queryClient = useQueryClient();
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [modalItem, setModalItem] = useState(undefined);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [serverError, setServerError] = useState("");
+  const [loadingEdit, setLoadingEdit] = useState(false);
+
+  // Public (not /api/admin/categories) so EDITOR - who can manage products but
+  // not categories - can still see the list to assign products to a category.
+  const { data: categories } = useCategories();
+
+  const { data: products, isLoading } = useQuery({
+    queryKey: ["admin", "products", categoryFilter],
+    queryFn: () => productsApi.list(categoryFilter ? { categoryId: categoryFilter } : undefined),
+  });
+
+  const filteredProducts = useMemo(() => {
+    if (!products) return products;
+    if (!search.trim()) return products;
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => p.name.toLowerCase().includes(q));
+  }, [products, search]);
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+
+  const createMutation = useMutation({
+    mutationFn: productsApi.create,
+    onSuccess: () => {
+      invalidate();
+      setModalItem(undefined);
+    },
+    onError: (err) => setServerError(err.response?.data?.error || "Failed to create product"),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => productsApi.update(id, data),
+    onSuccess: () => {
+      invalidate();
+      setModalItem(undefined);
+    },
+    onError: (err) => setServerError(err.response?.data?.error || "Failed to update product"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: productsApi.remove,
+    onSuccess: () => {
+      invalidate();
+      setDeleteTarget(null);
+    },
+    onError: (err) => {
+      alert(err.response?.data?.error || "Failed to delete product");
+      setDeleteTarget(null);
+    },
+  });
+
+  const openEdit = async (row) => {
+    setServerError("");
+    setLoadingEdit(true);
+    try {
+      const full = await productsApi.getOne(row.id);
+      setModalItem(full);
+    } catch {
+      alert("Failed to load product details");
+    } finally {
+      setLoadingEdit(false);
+    }
+  };
+
+  const handleSubmit = (formData) => {
+    setServerError("");
+    if (modalItem) updateMutation.mutate({ id: modalItem.id, data: formData });
+    else createMutation.mutate(formData);
+  };
+
+  return (
+    <div>
+      <AdminPageHeader title="Products" onAdd={() => setModalItem(null)} />
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="form-input w-full sm:w-56"
+        >
+          <option value="">All categories</option>
+          {categories?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.displayName}
+            </option>
+          ))}
+        </select>
+        <div className="relative w-full sm:max-w-xs">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name..."
+            className="form-input pl-9"
+          />
+        </div>
+        {products && (
+          <span className="text-sm text-gray-500">
+            {filteredProducts.length} of {products.length} shown
+          </span>
+        )}
+      </div>
+
+      <DataTable
+        isLoading={isLoading || loadingEdit}
+        rows={filteredProducts}
+        onEdit={openEdit}
+        onDelete={setDeleteTarget}
+        columns={[
+          {
+            key: "img",
+            label: "",
+            render: (row) => (
+              <div className="h-10 w-10 overflow-hidden rounded-md bg-gray-100">
+                <img src={imageUrl(row.img)} alt="" className="h-full w-full object-cover" />
+              </div>
+            ),
+          },
+          { key: "name", label: "Name" },
+          { key: "category", label: "Category", render: (r) => r.category?.displayName },
+          { key: "minOrderQty", label: "Min. Order" },
+          {
+            key: "isActive",
+            label: "Status",
+            render: (row) => (
+              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                {row.isActive ? "Active" : "Hidden"}
+              </span>
+            ),
+          },
+        ]}
+      />
+
+      <Modal open={modalItem !== undefined} onClose={() => setModalItem(undefined)} title={modalItem ? "Edit Product" : "Add Product"} wide>
+        <ProductForm
+          key={modalItem?.id || "new"}
+          item={modalItem}
+          categories={categories}
+          onSubmit={handleSubmit}
+          onCancel={() => setModalItem(undefined)}
+          saving={createMutation.isPending || updateMutation.isPending}
+          serverError={serverError}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        message={`Delete "${deleteTarget?.name}"? This cannot be undone.`}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => deleteMutation.mutate(deleteTarget.id)}
+        confirming={deleteMutation.isPending}
+      />
+    </div>
+  );
+}

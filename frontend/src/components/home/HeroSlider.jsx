@@ -1,0 +1,91 @@
+import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { imageUrl } from "../../api/client";
+
+export default function HeroSlider({ slides }) {
+  const [index, setIndex] = useState(0);
+
+  const next = useCallback(() => setIndex((i) => (i + 1) % slides.length), [slides.length]);
+  const prev = useCallback(() => setIndex((i) => (i - 1 + slides.length) % slides.length), [slides.length]);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const id = setInterval(next, 6000);
+    return () => clearInterval(id);
+  }, [next, slides.length]);
+
+  if (!slides?.length) return null;
+
+  return (
+    <section className="relative h-[60vh] min-h-[420px] w-full overflow-hidden bg-brand-900 sm:h-[70vh]">
+      {slides.map((slide, i) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            i === index ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <img
+            src={imageUrl(slide.image)}
+            alt={slide.title}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+          <div className="container-page absolute inset-0 flex items-center">
+            <div className="max-w-xl text-white">
+              {slide.badge && (
+                <span className="mb-3 inline-block rounded-full bg-accent-600 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+                  {slide.badge}
+                </span>
+              )}
+              <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">
+                {slide.title}
+              </h1>
+              {slide.subtitle && <p className="mt-4 text-sm text-gray-200 sm:text-base">{slide.subtitle}</p>}
+              {slide.ctaHref && (
+                <Link
+                  to={slide.ctaHref}
+                  className="mt-6 inline-block rounded-md bg-accent-600 px-6 py-3 text-sm font-semibold text-white hover:bg-accent-700"
+                >
+                  {slide.ctaText || "Learn More"}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {slides.length > 1 && (
+        <>
+          <button
+            onClick={prev}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/20 p-2 text-white backdrop-blur hover:bg-white/30 sm:block"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button
+            onClick={next}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/20 p-2 text-white backdrop-blur hover:bg-white/30 sm:block"
+          >
+            <ChevronRight size={22} />
+          </button>
+          <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+            {slides.map((s, i) => (
+              <button
+                key={s.id}
+                onClick={() => setIndex(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${
+                  i === index ? "w-6 bg-accent-500" : "w-2 bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

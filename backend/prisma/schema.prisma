@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(EDITOR)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("admin_users")
+}
+
+model Category {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique
+  name        String
+  displayName String
+  tagline     String?
+  description String?
+  image       String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String   @unique
+  img         String
+  description String?
+  minOrderQty String?
+  deliveryDays String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+
+  images ProductImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  img       String
+  sortOrder Int     @default(0)
+
+  @@map("product_images")
+}
+
+model HeroSlide {
+  id        Int      @id @default(autoincrement())
+  title     String
+  subtitle  String?
+  image     String
+  ctaText   String?
+  ctaHref   String?
+  badge     String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("hero_slides")
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String?
+  company   String?
+  quote     String
+  image     String?
+  rating    Int      @default(5)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("testimonials")
+}
+
+model Page {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  title     String?
+  content   Json
+  updatedAt DateTime @updatedAt
+
+  @@map("pages")
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String
+  category  String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+
+  @@map("faqs")
+}
+
+model BlogPost {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  author      String?
+  isPublished Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("blog_posts")
+}
+
+model Settings {
+  id               Int     @id @default(1)
+  siteName         String
+  tagline          String?
+  siteUrl          String?
+  logoUrl          String?
+  phonePrimary     String?
+  phoneSecondary   String?
+  email            String?
+  addressLine1     String?
+  addressLine2     String?
+  city             String?
+  state            String?
+  postalCode       String?
+  country          String?
+  whatsappNumber   String?
+  facebookUrl      String?
+  instagramUrl     String?
+  twitterUrl       String?
+  youtubeUrl       String?
+  linkedinUrl      String?
+  isoCertification String?
+  yearsExperience  String?
+  establishedYear  String?
+  geoLat           String?
+  geoLon           String?
+  openingHours     String?
+  rating           String?
+  reviewCount      String?
+  footerCtaTitle    String?
+  footerCtaSubtitle String?
+  footerTagline     String?
+  updatedAt        DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model Client {
+  id        Int     @id @default(autoincrement())
+  name      String
+  logo      String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  @@map("clients")
+}
+
+model Enquiry {
+  id        Int           @id @default(autoincrement())
+  name      String
+  company   String?
+  email     String
+  mobile    String
+  category  String?
+  quantity  String?
+  message   String?
+  status    EnquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("enquiries")
+}
