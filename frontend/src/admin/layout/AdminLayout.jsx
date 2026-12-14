@@ -14,9 +14,10 @@ function SidebarContent({ onNavigate, onClose }) {
   const initial = (admin?.name || "A").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#1a2747] via-[#121d38] to-[#0b1328]">
-      {/* A single, restrained accent glow - not a colored background wash */}
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#1e2d52] via-[#16223f] to-[#0d1730]">
+      {/* Two restrained accent glows for depth, not a colored background wash */}
       <div className="pointer-events-none absolute -right-24 top-0 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-accent-400/10 blur-3xl" />
 
       <div className="relative flex items-center justify-between border-b border-white/10 px-5 py-6">
         <Link to="/" className="flex items-center gap-3">
@@ -52,14 +53,14 @@ function SidebarContent({ onNavigate, onClose }) {
               className={({ isActive }) =>
                 `group relative flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-[15px] font-semibold tracking-tight transition-all ${
                   isActive
-                    ? "bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-900/40"
-                    : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                    ? "bg-brand-600/85 text-white shadow-md shadow-black/20"
+                    : "bg-white/[0.04] text-slate-200 hover:bg-white/[0.09] hover:text-white"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <item.icon size={19} strokeWidth={2.2} className={isActive ? "text-white" : "text-slate-500 group-hover:text-white"} />
+                  <item.icon size={19} strokeWidth={2.2} className={isActive ? "text-white" : "text-slate-300 group-hover:text-white"} />
                   {item.label}
                 </>
               )}

@@ -27,7 +27,7 @@ function StatCard({ icon: Icon, label, value, to, gradient }) {
   return (
     <Link
       to={to}
-      className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm shadow-gray-200/60 transition-all hover:-translate-y-1 hover:shadow-xl"
+      className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg"
     >
       <div className={`absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gradient-to-br ${gradient} opacity-10`} />
       <div className={`relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} text-white shadow-md`}>
