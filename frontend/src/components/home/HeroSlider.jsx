@@ -18,12 +18,6 @@ export default function HeroSlider({ slides }) {
   if (!slides?.length) return null;
 
   const hasBadges = slides.some((s) => s.badge);
-  // Repeat the badge list enough times that one full set's width reliably
-  // exceeds the viewport, so the -50% loop point never shows a gap on wide
-  // screens. Duration scales with the copy count so the scroll speed per
-  // item stays constant regardless of how many copies are rendered.
-  const TICKER_COPIES = 6;
-  const marqueeDuration = Math.max(slides.length * 3, 15) * (TICKER_COPIES / 2);
 
   return (
     <section className="w-full">
@@ -79,22 +73,18 @@ export default function HeroSlider({ slides }) {
         )}
       </div>
 
-      {/* Category ticker: auto-scrolling badge strip synced to the active slide, plus counter + nav */}
+      {/* Category ticker: static badge strip synced to the active slide, plus counter + nav */}
       {slides.length > 1 && (
         <div className="flex items-stretch border-t-2 border-brand-500 bg-[#121212]">
-          <div className="flex-1 overflow-hidden">
+          <div className="scrollbar-hide flex flex-1 justify-center overflow-x-auto">
             {hasBadges ? (
-              <div
-                className="marquee-track flex w-max"
-                style={{ animationDuration: `${marqueeDuration}s` }}
-              >
-                {Array.from({ length: TICKER_COPIES }, () => slides).flat().map((slide, i) => {
-                  const realIndex = i % slides.length;
-                  const isActive = realIndex === index;
+              <div className="flex w-max">
+                {slides.map((slide, i) => {
+                  const isActive = i === index;
                   return (
                     <button
-                      key={`${slide.id}-${i}`}
-                      onClick={() => setIndex(realIndex)}
+                      key={slide.id}
+                      onClick={() => setIndex(i)}
                       className={`shrink-0 whitespace-nowrap px-5 py-3 text-xs font-bold uppercase tracking-wide transition-colors ${
                         isActive ? "bg-brand-600 text-white" : "text-gray-400 hover:text-white"
                       }`}
