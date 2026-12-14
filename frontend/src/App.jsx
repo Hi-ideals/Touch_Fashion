@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import ScrollToTop from "./components/ui/ScrollToTop";
 import PublicLayout from "./components/layout/PublicLayout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -31,7 +32,9 @@ function ComingSoon() {
 
 function App() {
   return (
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
@@ -115,7 +118,8 @@ function App() {
         />
         <Route path="*" element={<ComingSoon />} />
       </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }
 
