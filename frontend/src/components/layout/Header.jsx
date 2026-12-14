@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Phone, Mail, MessageCircle, ChevronDown } from "lucide-react";
+import { Menu, X, Phone, Mail, ChevronDown } from "lucide-react";
 import Container from "../ui/Container";
+import { WhatsAppIcon } from "../ui/SocialIcons";
 import { useSettings, useCategories } from "../../hooks/usePublicData";
 import { whatsappUrl } from "../../lib/whatsapp";
 import { imageUrl } from "../../api/client";
@@ -138,6 +139,14 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {settings?.phonePrimary && (
+            <a
+              href={`tel:${settings.phonePrimary}`}
+              className="flex items-center gap-1.5 rounded-full border-2 border-accent-700 px-4 py-2 text-sm font-bold text-accent-800 transition-colors hover:bg-accent-50"
+            >
+              <Phone size={16} /> Call Us
+            </a>
+          )}
           {waUrl && (
             <a
               href={waUrl}
@@ -145,15 +154,9 @@ export default function Header() {
               rel="noreferrer"
               className="flex items-center gap-1.5 rounded-full bg-green-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-green-700 hover:shadow-lg"
             >
-              <MessageCircle size={16} /> WhatsApp
+              <WhatsAppIcon width={16} height={16}/> WhatsApp
             </a>
           )}
-          <Link
-            to="/contact"
-            className="rounded-full bg-gradient-to-r from-accent-600 to-accent-700 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
-          >
-            Get a Quote
-          </Link>
         </div>
 
         <button
@@ -203,6 +206,14 @@ export default function Header() {
             </NavLink>
 
             <div className="mt-3 flex flex-col gap-2.5">
+              {settings?.phonePrimary && (
+                <a
+                  href={`tel:${settings.phonePrimary}`}
+                  className="flex items-center justify-center gap-1.5 rounded-full border-2 border-accent-700 px-4 py-3 text-sm font-bold text-accent-800"
+                >
+                  <Phone size={16} /> Call Us
+                </a>
+              )}
               {waUrl && (
                 <a
                   href={waUrl}
@@ -210,7 +221,7 @@ export default function Header() {
                   rel="noreferrer"
                   className="flex items-center justify-center gap-1.5 rounded-full bg-green-600 px-4 py-3 text-sm font-bold text-white shadow-md"
                 >
-                  <MessageCircle size={16} /> WhatsApp
+                  <WhatsAppIcon width={16} height={16}/> WhatsApp
                 </a>
               )}
               <Link
