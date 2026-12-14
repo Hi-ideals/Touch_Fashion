@@ -9,8 +9,11 @@ import { settingsApi } from "../../api/admin";
 
 function Section({ title, children }) {
   return (
-    <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-      <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">{title}</h2>
+    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm shadow-gray-200/60">
+      <h2 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-brand-700">
+        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-br from-brand-500 to-accent-600" />
+        {title}
+      </h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
     </div>
   );
@@ -45,7 +48,7 @@ export default function Settings() {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">Site Settings</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">Site Settings</h1>
         {saved && (
           <span className="flex items-center gap-1.5 text-sm font-medium text-green-600">
             <CheckCircle2 size={16} /> Saved
@@ -150,7 +153,7 @@ export default function Settings() {
           <button
             type="submit"
             disabled={updateMutation.isPending}
-            className="rounded-md bg-brand-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+            className="rounded-lg bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-2.5 text-sm font-semibold text-white shadow-md hover:shadow-lg disabled:opacity-60"
           >
             {updateMutation.isPending ? "Saving..." : "Save Settings"}
           </button>

@@ -3,6 +3,7 @@ import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import Spinner from "../components/ui/Spinner";
 import ErrorState from "../components/ui/ErrorState";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { useBlogPosts } from "../hooks/usePublicData";
 import { imageUrl } from "../api/client";
 
@@ -15,7 +16,10 @@ export default function BlogList() {
 
       <section className="bg-brand-900 py-14 text-center text-white">
         <Container>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Blog</h1>
+          <div className="flex justify-center">
+            <Breadcrumb dark items={[{ label: "Home", to: "/" }, { label: "Blog" }]} />
+          </div>
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">Blog</h1>
         </Container>
       </section>
 
@@ -42,9 +46,9 @@ export default function BlogList() {
                 </div>
               )}
               <div className="p-4">
-                <h3 className="mb-2 line-clamp-2 font-semibold text-gray-900">{post.title}</h3>
+                <h3 className="mb-2 line-clamp-2 text-base font-extrabold text-gray-900">{post.title}</h3>
                 {post.excerpt && <p className="line-clamp-2 text-sm text-gray-600">{post.excerpt}</p>}
-                <p className="mt-3 text-xs text-gray-400">
+                <p className="mt-3 text-xs font-bold uppercase tracking-wide text-gray-400">
                   {post.author ? `${post.author} · ` : ""}
                   {new Date(post.publishedAt).toLocaleDateString()}
                 </p>

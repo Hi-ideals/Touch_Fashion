@@ -1,9 +1,10 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import Spinner from "../components/ui/Spinner";
 import ErrorState from "../components/ui/ErrorState";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { getBlogPost } from "../api/public";
 import { imageUrl } from "../api/client";
 
@@ -22,14 +23,10 @@ export default function BlogPost() {
       <SeoHead title={post.title} description={post.excerpt} />
 
       <Container className="max-w-3xl py-10">
-        <nav className="mb-6 text-xs text-gray-500">
-          <Link to="/blog" className="hover:text-brand-700">Blog</Link>
-          <span className="mx-1.5">/</span>
-          <span className="text-gray-800">{post.title}</span>
-        </nav>
+        <Breadcrumb items={[{ label: "Blog", to: "/blog" }, { label: post.title }]} />
 
-        <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{post.title}</h1>
-        <p className="mt-2 text-sm text-gray-500">
+        <h1 className="text-2xl font-black leading-tight text-gray-900 sm:text-3xl md:text-4xl">{post.title}</h1>
+        <p className="mt-2 text-sm font-bold uppercase tracking-wide text-gray-400">
           {post.author ? `${post.author} · ` : ""}
           {new Date(post.publishedAt).toLocaleDateString()}
         </p>

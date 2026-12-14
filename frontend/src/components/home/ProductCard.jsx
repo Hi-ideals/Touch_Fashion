@@ -16,9 +16,11 @@ export default function ProductCard({ product, categorySlug }) {
         />
       </div>
       <div className="p-3 sm:p-4">
-        <h3 className="line-clamp-2 text-sm font-semibold text-gray-900 sm:text-base">{product.name}</h3>
+        <h3 className="line-clamp-2 text-sm font-bold text-gray-900 sm:text-base">{product.name}</h3>
         {product.minOrderQty && (
-          <p className="mt-1 text-xs text-gray-500">Min. Order: {product.minOrderQty}</p>
+          <p className="mt-1 text-xs font-semibold text-gray-500">
+            Min. Order: <span className="font-bold text-gray-700">{product.minOrderQty}</span>
+          </p>
         )}
       </div>
     </Link>

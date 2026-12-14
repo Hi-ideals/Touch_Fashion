@@ -83,8 +83,7 @@ Enforced server-side per-route via `requireAuth` + `requireRole(...)` middleware
 | PUT | `/api/admin/enquiries/:id/status` | ADMIN |
 | DELETE | `/api/admin/enquiries/:id` | ADMIN |
 | GET/POST/PUT | `/api/admin/users[/:id]` | SUPER_ADMIN only |
-| POST | `/api/admin/upload` (multipart field `image`, single file) | ADMIN, EDITOR |
-| POST | `/api/admin/upload/bulk` (multipart field `images`, up to 50 files) | ADMIN, EDITOR — returns each file's saved path + original filename; assign each to a product via the product update/image endpoints |
+| POST | `/api/admin/upload` (multipart field `image`, single file) | ADMIN, EDITOR — used by every "Upload image" field across the admin panel |
 
 `SUPER_ADMIN` always passes every `requireRole` check regardless of the listed roles.
 

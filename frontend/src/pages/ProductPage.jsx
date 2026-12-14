@@ -6,6 +6,7 @@ import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import Spinner from "../components/ui/Spinner";
 import ErrorState from "../components/ui/ErrorState";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { getProduct } from "../api/public";
 import { imageUrl } from "../api/client";
 import { useSettings } from "../hooks/usePublicData";
@@ -32,15 +33,13 @@ export default function ProductPage() {
       <SeoHead title={product.name} description={product.description} />
 
       <Container className="py-6">
-        <nav className="mb-6 text-xs text-gray-500">
-          <Link to="/" className="hover:text-brand-700">Home</Link>
-          <span className="mx-1.5">/</span>
-          <Link to={`/products/${categorySlug}`} className="hover:text-brand-700">
-            {product.category?.displayName}
-          </Link>
-          <span className="mx-1.5">/</span>
-          <span className="text-gray-800">{product.name}</span>
-        </nav>
+        <Breadcrumb
+          items={[
+            { label: "Home", to: "/" },
+            { label: product.category?.displayName, to: `/products/${categorySlug}` },
+            { label: product.name },
+          ]}
+        />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div>
@@ -69,25 +68,25 @@ export default function ProductPage() {
           </div>
 
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wide text-accent-600">
+            <span className="text-xs font-bold uppercase tracking-widest text-accent-600">
               {product.category?.displayName}
             </span>
-            <h1 className="mt-1 text-2xl font-extrabold text-gray-900 sm:text-3xl">{product.name}</h1>
+            <h1 className="mt-1.5 text-2xl font-black leading-tight text-gray-900 sm:text-3xl md:text-4xl">{product.name}</h1>
             <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">{product.description}</p>
 
             <div className="mt-6 grid grid-cols-2 gap-4">
               {product.minOrderQty && (
                 <div className="rounded-lg bg-gray-50 p-4">
                   <Package className="mb-1.5 text-brand-700" size={18} />
-                  <p className="text-xs text-gray-500">Min. Order</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.minOrderQty}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Min. Order</p>
+                  <p className="text-base font-extrabold text-gray-900">{product.minOrderQty}</p>
                 </div>
               )}
               {product.deliveryDays && (
                 <div className="rounded-lg bg-gray-50 p-4">
                   <Truck className="mb-1.5 text-brand-700" size={18} />
-                  <p className="text-xs text-gray-500">Delivery</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.deliveryDays}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Delivery</p>
+                  <p className="text-base font-extrabold text-gray-900">{product.deliveryDays}</p>
                 </div>
               )}
             </div>

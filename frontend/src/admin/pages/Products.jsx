@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +11,7 @@ import FormField from "../components/FormField";
 import ImageUploadField from "../components/ImageUploadField";
 import ProductGallery from "../components/ProductGallery";
 import BulkImportModal from "../components/BulkImportModal";
+import Pagination from "../components/Pagination";
 import { productsApi } from "../../api/admin";
 import { productFormSchema } from "../schemas";
 import { imageUrl } from "../../api/client";
@@ -80,10 +81,10 @@ function ProductForm({ item, categories, onSubmit, onCancel, saving, serverError
       {serverError && <p className="sm:col-span-2 text-sm text-red-600">{serverError}</p>}
 
       <div className="flex justify-end gap-2 sm:col-span-2">
-        <button type="button" onClick={onCancel} className="rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <button type="button" onClick={onCancel} className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
           Cancel
         </button>
-        <button type="submit" disabled={saving} className="rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        <button type="submit" disabled={saving} className="rounded-lg bg-gradient-to-r from-brand-600 to-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-md hover:shadow-lg disabled:opacity-60">
           {saving ? "Saving..." : "Save"}
         </button>
       </div>
@@ -91,10 +92,13 @@ function ProductForm({ item, categories, onSubmit, onCancel, saving, serverError
   );
 }
 
+const PAGE_SIZE = 50;
+
 export default function Products() {
   const queryClient = useQueryClient();
   const [categoryFilter, setCategoryFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [modalItem, setModalItem] = useState(undefined);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [serverError, setServerError] = useState("");
@@ -116,6 +120,17 @@ export default function Products() {
     const q = search.trim().toLowerCase();
     return products.filter((p) => p.name.toLowerCase().includes(q));
   }, [products, search]);
+
+  // Reset to page 1 whenever the filtered set changes shape (new category/search).
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil((filteredProducts?.length || 0) / PAGE_SIZE));
+  const pageProducts = useMemo(
+    () => filteredProducts?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filteredProducts, page]
+  );
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
 
@@ -176,7 +191,7 @@ export default function Products() {
         actions={
           <button
             onClick={() => setBulkImportOpen(true)}
-            className="flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-1.5 rounded-lg border border-accent-200 bg-white px-4 py-2.5 text-sm font-semibold text-accent-700 transition-colors hover:bg-accent-50"
           >
             <FileSpreadsheet size={16} /> Bulk Import
           </button>
@@ -207,16 +222,18 @@ export default function Products() {
         </div>
         {products && (
           <span className="text-sm text-gray-500">
-            {filteredProducts.length} of {products.length} shown
+            Showing {pageProducts.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}-
+            {(page - 1) * PAGE_SIZE + pageProducts.length} of {filteredProducts.length}
           </span>
         )}
       </div>
 
       <DataTable
         isLoading={isLoading || loadingEdit}
-        rows={filteredProducts}
+        rows={pageProducts}
         onEdit={openEdit}
         onDelete={setDeleteTarget}
+        maxHeight="65vh"
         columns={[
           {
             key: "img",
@@ -241,6 +258,8 @@ export default function Products() {
           },
         ]}
       />
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <Modal open={modalItem !== undefined} onClose={() => setModalItem(undefined)} title={modalItem ? "Edit Product" : "Add Product"} wide>
         <ProductForm

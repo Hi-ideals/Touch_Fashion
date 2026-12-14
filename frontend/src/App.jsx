@@ -24,7 +24,6 @@ import PagesAdmin from "./admin/pages/PagesAdmin";
 import Enquiries from "./admin/pages/Enquiries";
 import Settings from "./admin/pages/Settings";
 import Users from "./admin/pages/Users";
-import BulkUpload from "./admin/pages/BulkUpload";
 
 function ComingSoon() {
   return <p className="text-sm text-gray-500">This section is coming soon.</p>;
@@ -114,7 +113,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="upload" element={<BulkUpload />} />
         <Route path="*" element={<ComingSoon />} />
       </Route>
     </Routes>

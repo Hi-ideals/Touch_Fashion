@@ -135,7 +135,7 @@ export default function BulkImportModal({ open, onClose, onImported }) {
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             {result ? "Close" : "Cancel"}
           </button>
@@ -144,7 +144,7 @@ export default function BulkImportModal({ open, onClose, onImported }) {
               type="button"
               onClick={handleImport}
               disabled={importing}
-              className="rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+              className="rounded-lg bg-gradient-to-r from-brand-600 to-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-md hover:shadow-lg disabled:opacity-60"
             >
               {importing ? "Importing..." : "Import"}
             </button>

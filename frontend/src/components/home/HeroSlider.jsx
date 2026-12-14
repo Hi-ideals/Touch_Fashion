@@ -44,7 +44,7 @@ export default function HeroSlider({ slides }) {
                     {slide.badge}
                   </span>
                 )}
-                <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{slide.title}</h1>
+                <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">{slide.title}</h1>
                 {slide.subtitle && <p className="mt-4 text-sm text-gray-200 sm:text-base">{slide.subtitle}</p>}
                 {slide.ctaHref && (
                   <Link

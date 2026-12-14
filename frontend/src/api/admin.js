@@ -83,11 +83,4 @@ export const uploadApi = {
       .post("/admin/upload", form, { headers: { "Content-Type": "multipart/form-data" } })
       .then((r) => r.data);
   },
-  bulk: (files) => {
-    const form = new FormData();
-    [...files].forEach((f) => form.append("images", f));
-    return api
-      .post("/admin/upload/bulk", form, { headers: { "Content-Type": "multipart/form-data" } })
-      .then((r) => r.data);
-  },
 };

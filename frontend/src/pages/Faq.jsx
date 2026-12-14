@@ -4,6 +4,7 @@ import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import Spinner from "../components/ui/Spinner";
 import ErrorState from "../components/ui/ErrorState";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { useFaqs } from "../hooks/usePublicData";
 
 function FaqItem({ faq, isOpen, onToggle }) {
@@ -14,7 +15,7 @@ function FaqItem({ faq, isOpen, onToggle }) {
         className="flex w-full items-center justify-between gap-4 text-left"
         aria-expanded={isOpen}
       >
-        <span className="font-medium text-gray-900">{faq.question}</span>
+        <span className="text-base font-bold text-gray-900">{faq.question}</span>
         <ChevronDown
           size={18}
           className={`shrink-0 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -35,7 +36,10 @@ export default function Faq() {
 
       <section className="bg-brand-900 py-14 text-center text-white">
         <Container>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Frequently Asked Questions</h1>
+          <div className="flex justify-center">
+            <Breadcrumb dark items={[{ label: "Home", to: "/" }, { label: "FAQ" }]} />
+          </div>
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">Frequently Asked Questions</h1>
         </Container>
       </section>
 

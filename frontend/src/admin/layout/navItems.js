@@ -10,7 +10,6 @@ import {
   Settings,
   Inbox,
   Users,
-  UploadCloud,
 } from "lucide-react";
 
 // roles: null = visible to any logged-in admin. Otherwise one of these roles
@@ -26,7 +25,6 @@ export const navItems = [
   { to: "/admin/faqs", label: "FAQs", icon: HelpCircle, roles: ["ADMIN", "EDITOR"] },
   { to: "/admin/pages", label: "Page Content", icon: FileText, roles: ["ADMIN"] },
   { to: "/admin/enquiries", label: "Enquiries", icon: Inbox, roles: ["ADMIN"] },
-  { to: "/admin/upload", label: "Bulk Upload", icon: UploadCloud, roles: ["ADMIN", "EDITOR"] },
   { to: "/admin/settings", label: "Settings", icon: Settings, roles: ["ADMIN"] },
   { to: "/admin/users", label: "Admin Users", icon: Users, roles: ["SUPER_ADMIN"] },
 ];

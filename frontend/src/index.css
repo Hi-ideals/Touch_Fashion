@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary: crimson red, from the Touch Fashion business card logo/bottom bar */
-  --color-brand-50: #fdf2f3;
-  --color-brand-100: #fbe1e4;
-  --color-brand-200: #f6c2c9;
-  --color-brand-300: #ec97a3;
-  --color-brand-400: #dd6578;
-  --color-brand-500: #c43e55;
-  --color-brand-600: #a82340;
-  --color-brand-700: #8c1935;
-  --color-brand-800: #6e142c;
-  --color-brand-900: #450c1c;
+  /* Primary: hsl(0 90% 44%) exactly, as the brand-600 anchor, with the rest of the scale built around it */
+  --color-brand-50: #fef0f0;
+  --color-brand-100: #fddddd;
+  --color-brand-200: #fbb6b6;
+  --color-brand-300: #f88181;
+  --color-brand-400: #f53d3d;
+  --color-brand-500: #f20d0d;
+  --color-brand-600: #d50b0b;
+  --color-brand-700: #b30909;
+  --color-brand-800: #960808;
+  --color-brand-900: #740606;
 
   /* Secondary/CTA: navy blue, from the card's "Expect the change" tagline */
   --color-accent-50: #eef1f7;

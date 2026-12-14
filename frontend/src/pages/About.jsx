@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import Spinner from "../components/ui/Spinner";
 import WhyChooseUs from "../components/home/WhyChooseUs";
 import { getPage } from "../api/public";
@@ -27,7 +28,10 @@ export default function About() {
 
       <section className="bg-brand-900 py-14 text-center text-white">
         <Container>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{page?.title || "About Us"}</h1>
+          <div className="flex justify-center">
+            <Breadcrumb dark items={[{ label: "Home", to: "/" }, { label: "About Us" }]} />
+          </div>
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">{page?.title || "About Us"}</h1>
         </Container>
       </section>
 
@@ -45,8 +49,8 @@ export default function About() {
               <div className="mt-8 grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
                 {content.stats.map((s, i) => (
                   <div key={i}>
-                    <p className="text-xl font-extrabold text-brand-800 sm:text-2xl">{s.value}</p>
-                    <p className="text-xs text-gray-500 sm:text-sm">{s.label}</p>
+                    <p className="text-2xl font-black text-brand-800 sm:text-3xl">{s.value}</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-gray-500 sm:text-sm">{s.label}</p>
                   </div>
                 ))}
               </div>

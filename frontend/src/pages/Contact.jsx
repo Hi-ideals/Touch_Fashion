@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Phone, Mail, MapPin, CheckCircle2 } from "lucide-react";
 import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { useSettings, useCategories } from "../hooks/usePublicData";
 import { submitEnquiry } from "../api/public";
 
@@ -42,7 +43,10 @@ export default function Contact() {
 
       <section className="bg-brand-900 py-14 text-center text-white">
         <Container>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Get in Touch</h1>
+          <div className="flex justify-center">
+            <Breadcrumb dark items={[{ label: "Home", to: "/" }, { label: "Contact Us" }]} />
+          </div>
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">Get in Touch</h1>
           <p className="mt-3 text-sm text-gray-200 sm:text-base">
             Send us your uniform requirements and our team will respond within 24 hours.
           </p>
@@ -51,18 +55,21 @@ export default function Contact() {
 
       <Container className="grid grid-cols-1 gap-10 py-16 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <h2 className="mb-1 text-lg font-bold text-gray-900">Contact Information</h2>
+          <h2 className="mb-1 text-xl font-extrabold text-gray-900">Contact Information</h2>
           <p className="mb-6 text-sm text-gray-500">Reach out via phone, WhatsApp, or email.</p>
-          <ul className="space-y-4 text-sm text-gray-700">
+          <ul className="space-y-5">
             {settings?.phonePrimary && (
               <li className="flex items-start gap-3">
-                <Phone size={18} className="mt-0.5 text-brand-700" />
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                  <Phone size={16} />
+                </span>
                 <div>
-                  <a href={`tel:${settings.phonePrimary}`} className="block hover:text-brand-700">
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Phone</p>
+                  <a href={`tel:${settings.phonePrimary}`} className="block text-base font-bold text-gray-900 hover:text-brand-700">
                     {settings.phonePrimary}
                   </a>
                   {settings.phoneSecondary && (
-                    <a href={`tel:${settings.phoneSecondary}`} className="block hover:text-brand-700">
+                    <a href={`tel:${settings.phoneSecondary}`} className="block text-base font-bold text-gray-900 hover:text-brand-700">
                       {settings.phoneSecondary}
                     </a>
                   )}
@@ -71,18 +78,28 @@ export default function Contact() {
             )}
             {settings?.email && (
               <li className="flex items-start gap-3">
-                <Mail size={18} className="mt-0.5 text-brand-700" />
-                <a href={`mailto:${settings.email}`} className="hover:text-brand-700">
-                  {settings.email}
-                </a>
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                  <Mail size={16} />
+                </span>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Email</p>
+                  <a href={`mailto:${settings.email}`} className="text-base font-bold text-gray-900 hover:text-brand-700">
+                    {settings.email}
+                  </a>
+                </div>
               </li>
             )}
             {settings?.addressLine1 && (
               <li className="flex items-start gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-700" />
-                <span>
-                  {settings.addressLine1}, {settings.city}, {settings.state} {settings.postalCode}
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                  <MapPin size={16} />
                 </span>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Address</p>
+                  <p className="text-base font-bold text-gray-900">
+                    {settings.addressLine1}, {settings.city}, {settings.state} {settings.postalCode}
+                  </p>
+                </div>
               </li>
             )}
           </ul>
@@ -90,12 +107,12 @@ export default function Contact() {
 
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="mb-5 text-lg font-bold text-gray-900">Request a Bulk Quote</h2>
+            <h2 className="mb-5 text-xl font-extrabold text-gray-900">Request a Bulk Quote</h2>
 
             {mutation.isSuccess ? (
               <div className="flex flex-col items-center gap-3 py-10 text-center">
                 <CheckCircle2 size={40} className="text-green-600" />
-                <p className="font-semibold text-gray-900">Thank you! Your enquiry has been received.</p>
+                <p className="text-lg font-extrabold text-gray-900">Thank you! Your enquiry has been received.</p>
                 <p className="text-sm text-gray-500">Our team will get back to you within 24 hours.</p>
               </div>
             ) : (
@@ -160,7 +177,7 @@ export default function Contact() {
 function Field({ label, error, children, full }) {
   return (
     <div className={full ? "sm:col-span-2" : ""}>
-      <label className="mb-1.5 block text-sm font-medium text-gray-700">{label}</label>
+      <label className="mb-1.5 block text-sm font-bold text-gray-700">{label}</label>
       {children}
       {error && <p className="mt-1 text-xs text-red-600">{error.message}</p>}
     </div>

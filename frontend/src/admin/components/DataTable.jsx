@@ -1,62 +1,82 @@
 import { Pencil, Trash2 } from "lucide-react";
 import Spinner from "../../components/ui/Spinner";
 
-export default function DataTable({ columns, rows, isLoading, onEdit, onDelete, emptyMessage = "No records yet.", rowKey = "id" }) {
+export default function DataTable({
+  columns,
+  rows,
+  isLoading,
+  onEdit,
+  onDelete,
+  emptyMessage = "No records yet.",
+  rowKey = "id",
+  maxHeight, // e.g. "60vh" - enables a vertically scrolling body with a sticky header
+}) {
   if (isLoading) return <Spinner />;
 
   if (!rows || rows.length === 0) {
-    return <div className="rounded-xl border border-dashed border-gray-200 py-16 text-center text-sm text-gray-500">{emptyMessage}</div>;
+    return (
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/50 py-16 text-center text-sm text-gray-500">
+        {emptyMessage}
+      </div>
+    );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
-      <table className="min-w-full divide-y divide-gray-100 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            {columns.map((col) => (
-              <th key={col.key} className="whitespace-nowrap px-4 py-3 text-left font-semibold text-gray-600">
-                {col.label}
-              </th>
-            ))}
-            {(onEdit || onDelete) && <th className="px-4 py-3 text-right font-semibold text-gray-600">Actions</th>}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {rows.map((row) => (
-            <tr key={row[rowKey]} className="hover:bg-gray-50">
+    <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm shadow-gray-200/60">
+      <div className="overflow-auto" style={maxHeight ? { maxHeight } : undefined}>
+        <table className="min-w-full divide-y divide-gray-100 text-sm">
+          <thead className={maxHeight ? "sticky top-0 z-10" : ""}>
+            <tr className="bg-gradient-to-r from-brand-50 to-accent-50/40">
               {columns.map((col) => (
-                <td key={col.key} className="px-4 py-3 align-middle text-gray-700">
-                  {col.render ? col.render(row) : row[col.key]}
-                </td>
+                <th
+                  key={col.key}
+                  className="whitespace-nowrap px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-brand-800"
+                >
+                  {col.label}
+                </th>
               ))}
               {(onEdit || onDelete) && (
-                <td className="px-4 py-3 text-right">
-                  <div className="flex justify-end gap-1.5">
-                    {onEdit && (
-                      <button
-                        onClick={() => onEdit(row)}
-                        className="rounded-md p-1.5 text-gray-500 hover:bg-brand-50 hover:text-brand-700"
-                        aria-label="Edit"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                    )}
-                    {onDelete && (
-                      <button
-                        onClick={() => onDelete(row)}
-                        className="rounded-md p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
-                        aria-label="Delete"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                </td>
+                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wide text-brand-800">Actions</th>
               )}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {rows.map((row) => (
+              <tr key={row[rowKey]} className="transition-colors hover:bg-brand-50/40">
+                {columns.map((col) => (
+                  <td key={col.key} className="px-4 py-3 align-middle text-gray-700">
+                    {col.render ? col.render(row) : row[col.key]}
+                  </td>
+                ))}
+                {(onEdit || onDelete) && (
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex justify-end gap-1.5">
+                      {onEdit && (
+                        <button
+                          onClick={() => onEdit(row)}
+                          className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-accent-100 hover:text-accent-700"
+                          aria-label="Edit"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                      )}
+                      {onDelete && (
+                        <button
+                          onClick={() => onDelete(row)}
+                          className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-brand-100 hover:text-brand-700"
+                          aria-label="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

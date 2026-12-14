@@ -23,7 +23,7 @@ const CARD_COLORS = {
   "hospital-uniforms": "#115e59",
   "industrial-uniforms": "#9a3412",
   "security-uniforms": "#1e293b",
-  "housekeeping-uniforms": "#6e142c",
+  "housekeeping-uniforms": "#960808",
   "safety-jackets": "#854d0e",
   "t-shirts": "#3730a3",
   "hotel-uniforms": "#292524",
@@ -53,7 +53,7 @@ export default function OneBrandSection({ categories }) {
           <span className="mb-2 inline-block text-xs font-bold uppercase tracking-widest text-brand-600">
             Our Collections
           </span>
-          <h2 className="text-3xl font-extrabold uppercase leading-tight sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl font-black uppercase leading-tight sm:text-4xl md:text-5xl">
             <span className="text-accent-700">One Brand.</span>{" "}
             <span className="text-brand-700">Every Uniform.</span>
           </h2>

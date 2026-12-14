@@ -5,6 +5,7 @@ import Container from "../components/ui/Container";
 import Spinner from "../components/ui/Spinner";
 import ErrorState from "../components/ui/ErrorState";
 import ProductCard from "../components/home/ProductCard";
+import Breadcrumb from "../components/ui/Breadcrumb";
 import { getProductsByCategory } from "../api/public";
 import { imageUrl } from "../api/client";
 
@@ -33,14 +34,8 @@ export default function CategoryPage() {
           />
         )}
         <Container className="relative">
-          <nav className="mb-3 text-xs text-gray-300">
-            <Link to="/" className="hover:text-white">Home</Link>
-            <span className="mx-1.5">/</span>
-            <span>Products</span>
-            <span className="mx-1.5">/</span>
-            <span className="text-white">{category.displayName}</span>
-          </nav>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{category.displayName}</h1>
+          <Breadcrumb dark items={[{ label: "Home", to: "/" }, { label: "Products" }, { label: category.displayName }]} />
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl md:text-5xl">{category.displayName}</h1>
           {category.description && <p className="mt-3 max-w-xl text-sm text-gray-200 sm:text-base">{category.description}</p>}
           <Link
             to="/contact"
