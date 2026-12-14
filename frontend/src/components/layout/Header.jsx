@@ -6,8 +6,31 @@ import { useSettings, useCategories } from "../../hooks/usePublicData";
 import { whatsappUrl } from "../../lib/whatsapp";
 import { imageUrl } from "../../api/client";
 
-const navLinkClass = ({ isActive }) =>
-  `text-sm font-medium transition-colors ${
+function NavItem({ to, children, end, onClick }) {
+  return (
+    <NavLink to={to} end={end} onClick={onClick} className="group relative py-2">
+      {({ isActive }) => (
+        <>
+          <span
+            className={`text-[15px] font-bold transition-colors ${
+              isActive ? "text-brand-700" : "text-gray-700 group-hover:text-brand-700"
+            }`}
+          >
+            {children}
+          </span>
+          <span
+            className={`absolute -bottom-0.5 left-0 h-[3px] rounded-full bg-brand-600 transition-all duration-300 ${
+              isActive ? "w-full" : "w-0 group-hover:w-full"
+            }`}
+          />
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+const mobileNavLinkClass = ({ isActive }) =>
+  `block py-2.5 text-base font-bold transition-colors ${
     isActive ? "text-brand-700" : "text-gray-700 hover:text-brand-700"
   }`;
 
@@ -21,26 +44,36 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       {/* Top info bar */}
-      <div className="hidden bg-brand-900 text-white sm:block">
-        <Container className="flex items-center justify-between py-1.5 text-xs">
-          <div className="flex items-center gap-4">
+      <div className="hidden bg-gradient-to-r from-brand-800 via-brand-700 to-brand-800 text-white sm:block">
+        <Container className="flex items-center justify-between py-2 text-xs">
+          <div className="flex items-center gap-5">
             {settings?.phonePrimary && (
-              <a href={`tel:${settings.phonePrimary}`} className="flex items-center gap-1 hover:text-accent-300">
-                <Phone size={12} /> {settings.phonePrimary}
+              <a href={`tel:${settings.phonePrimary}`} className="flex items-center gap-1.5 font-medium transition-colors hover:text-brand-100">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15">
+                  <Phone size={11} />
+                </span>
+                {settings.phonePrimary}
               </a>
             )}
             {settings?.email && (
-              <a href={`mailto:${settings.email}`} className="flex items-center gap-1 hover:text-accent-300">
-                <Mail size={12} /> {settings.email}
+              <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 font-medium transition-colors hover:text-brand-100">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15">
+                  <Mail size={11} />
+                </span>
+                {settings.email}
               </a>
             )}
           </div>
-          {settings?.isoCertification && <span>{settings.isoCertification} Certified</span>}
+          {settings?.isoCertification && (
+            <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+              {settings.isoCertification} Certified
+            </span>
+          )}
         </Container>
       </div>
 
       {/* Main nav */}
-      <Container className="flex items-center justify-between py-3">
+      <Container className="flex items-center justify-between py-4">
         <Link to="/" className="flex items-center gap-2">
           {settings?.logoUrl ? (
             <img src={imageUrl(settings.logoUrl)} alt={settings.siteName} className="h-10 w-auto" />
@@ -56,29 +89,35 @@ export default function Header() {
           )}
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex">
-          <NavLink to="/" className={navLinkClass} end>
+        <nav className="hidden items-center gap-8 lg:flex">
+          <NavItem to="/" end>
             Home
-          </NavLink>
-          <NavLink to="/about" className={navLinkClass}>
+          </NavItem>
+          <NavItem to="/about">
             About Us
-          </NavLink>
+          </NavItem>
 
           <div
-            className="relative"
+            className="group relative py-2"
             onMouseEnter={() => setProductsOpen(true)}
             onMouseLeave={() => setProductsOpen(false)}
           >
-            <button className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-brand-700">
-              Products <ChevronDown size={14} />
+            <button className="flex items-center gap-1.5 text-[15px] font-bold text-gray-700 transition-colors group-hover:text-brand-700">
+              Products
+              <ChevronDown size={16} className={`transition-transform duration-200 ${productsOpen ? "rotate-180" : ""}`} />
             </button>
+            <span
+              className={`absolute -bottom-0.5 left-0 h-[3px] rounded-full bg-brand-600 transition-all duration-300 ${
+                productsOpen ? "w-full" : "w-0 group-hover:w-full"
+              }`}
+            />
             {productsOpen && (
-              <div className="absolute left-0 top-full w-64 rounded-lg border border-gray-100 bg-white py-2 shadow-lg">
+              <div className="absolute left-0 top-full w-72 overflow-hidden rounded-xl border border-gray-100 bg-white py-2 shadow-xl">
                 {categories?.map((cat) => (
                   <Link
                     key={cat.id}
                     to={`/products/${cat.slug}`}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700"
+                    className="block px-4 py-2.5 text-[15px] font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
                   >
                     {cat.displayName}
                   </Link>
@@ -87,15 +126,15 @@ export default function Header() {
             )}
           </div>
 
-          <NavLink to="/blog" className={navLinkClass}>
+          <NavItem to="/blog">
             Blog
-          </NavLink>
-          <NavLink to="/faq" className={navLinkClass}>
+          </NavItem>
+          <NavItem to="/faq">
             FAQ
-          </NavLink>
-          <NavLink to="/contact" className={navLinkClass}>
+          </NavItem>
+          <NavItem to="/contact">
             Contact
-          </NavLink>
+          </NavItem>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -104,47 +143,47 @@ export default function Header() {
               href={waUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700"
+              className="flex items-center gap-1.5 rounded-full bg-green-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-green-700 hover:shadow-lg"
             >
               <MessageCircle size={16} /> WhatsApp
             </a>
           )}
           <Link
             to="/contact"
-            className="rounded-md bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-700"
+            className="rounded-full bg-gradient-to-r from-accent-600 to-accent-700 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
           >
             Get a Quote
           </Link>
         </div>
 
         <button
-          className="rounded-md p-2 text-gray-700 lg:hidden"
+          className="rounded-md p-2 text-brand-700 lg:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          {mobileOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </Container>
 
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="border-t border-gray-100 bg-white lg:hidden">
-          <Container className="flex flex-col gap-1 py-3">
-            <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              <span className="block py-2">Home</span>
+          <Container className="flex flex-col gap-1 py-4">
+            <NavLink to="/" end className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              Home
             </NavLink>
-            <NavLink to="/about" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              <span className="block py-2">About Us</span>
+            <NavLink to="/about" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              About Us
             </NavLink>
 
-            <details className="py-2">
-              <summary className="cursor-pointer text-sm font-medium text-gray-700">Products</summary>
+            <details className="border-b border-gray-50 py-2.5">
+              <summary className="cursor-pointer text-base font-bold text-gray-700">Products</summary>
               <div className="mt-2 flex flex-col gap-1 pl-3">
                 {categories?.map((cat) => (
                   <Link
                     key={cat.id}
                     to={`/products/${cat.slug}`}
-                    className="py-1.5 text-sm text-gray-600 hover:text-brand-700"
+                    className="py-2 text-sm font-semibold text-gray-600 hover:text-brand-700"
                     onClick={() => setMobileOpen(false)}
                   >
                     {cat.displayName}
@@ -153,23 +192,23 @@ export default function Header() {
               </div>
             </details>
 
-            <NavLink to="/blog" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              <span className="block py-2">Blog</span>
+            <NavLink to="/blog" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              Blog
             </NavLink>
-            <NavLink to="/faq" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              <span className="block py-2">FAQ</span>
+            <NavLink to="/faq" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              FAQ
             </NavLink>
-            <NavLink to="/contact" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              <span className="block py-2">Contact</span>
+            <NavLink to="/contact" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              Contact
             </NavLink>
 
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-3 flex flex-col gap-2.5">
               {waUrl && (
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white"
+                  className="flex items-center justify-center gap-1.5 rounded-full bg-green-600 px-4 py-3 text-sm font-bold text-white shadow-md"
                 >
                   <MessageCircle size={16} /> WhatsApp
                 </a>
@@ -177,7 +216,7 @@ export default function Header() {
               <Link
                 to="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-md bg-accent-600 px-4 py-2 text-center text-sm font-semibold text-white"
+                className="rounded-full bg-gradient-to-r from-accent-600 to-accent-700 px-4 py-3 text-center text-sm font-bold text-white shadow-md"
               >
                 Get a Quote
               </Link>

@@ -2,12 +2,15 @@ import { useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { Menu, X, LogOut, ExternalLink } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useSettings } from "../../hooks/usePublicData";
+import { imageUrl } from "../../api/client";
 import { navItems } from "./navItems";
 
 const ROLE_LABEL = { SUPER_ADMIN: "Admin", ADMIN: "Admin", EDITOR: "Editor" };
 
 function SidebarContent({ onNavigate, onClose }) {
   const { admin, hasRole, logout } = useAuth();
+  const { data: settings } = useSettings();
   const initial = (admin?.name || "A").trim().charAt(0).toUpperCase();
 
   return (
@@ -17,13 +20,18 @@ function SidebarContent({ onNavigate, onClose }) {
 
       <div className="relative flex items-center justify-between border-b border-white/10 px-5 py-6">
         <Link to="/" className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-base font-extrabold text-white shadow-lg shadow-brand-900/50">
-            TO
-          </span>
-          <span>
-            <span className="block text-lg font-extrabold leading-tight text-white">Touch Fashion</span>
-            <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">Admin Panel</span>
-          </span>
+          {settings?.logoUrl ? (
+            <img
+              src={imageUrl(settings.logoUrl)}
+              alt={settings.siteName}
+              className="h-9 w-auto brightness-0 invert"
+            />
+          ) : (
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-base font-extrabold text-white shadow-lg shadow-brand-900/50">
+              TO
+            </span>
+          )}
+          <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">Admin Panel</span>
         </Link>
         {onClose && (
           <button onClick={onClose} className="rounded-md p-1 text-gray-400 hover:text-white lg:hidden">
