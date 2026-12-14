@@ -31,7 +31,6 @@ function SidebarContent({ onNavigate, onClose }) {
               TO
             </span>
           )}
-          <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">Admin Panel</span>
         </Link>
         {onClose && (
           <button onClick={onClose} className="rounded-md p-1 text-gray-400 hover:text-white lg:hidden">
@@ -50,10 +49,10 @@ function SidebarContent({ onNavigate, onClose }) {
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `group relative flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-[15px] font-semibold tracking-tight transition-all ${
+                `group relative flex items-center gap-3 overflow-hidden rounded-xl border-2 px-3.5 py-3 text-[15px] font-semibold tracking-tight transition-all ${
                   isActive
-                    ? "bg-brand-600/85 text-white shadow-md shadow-black/20"
-                    : "bg-white/[0.04] text-slate-200 hover:bg-white/[0.09] hover:text-white"
+                    ? "border-white bg-brand-600/85 text-white shadow-md shadow-black/20"
+                    : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.09] hover:text-white"
                 }`
               }
             >
@@ -139,16 +138,16 @@ export default function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-gray-100 bg-white/80 px-4 py-3 shadow-sm backdrop-blur lg:px-6">
+        <header className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-white via-brand-50/30 to-accent-50/30 px-4 py-3 shadow-sm backdrop-blur lg:px-6">
           <button className="rounded-md p-2 text-gray-600 hover:bg-gray-100 lg:hidden" onClick={() => setMobileOpen(true)}>
             <Menu size={22} />
           </button>
-          <span className="text-sm font-medium text-gray-500 lg:hidden">Admin Panel</span>
+          <span className="text-base font-extrabold uppercase tracking-wide text-brand-800">Admin Panel</span>
           <div className="ml-auto flex items-center gap-3">
             <Link
               to="/"
               target="_blank"
-              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent-300 hover:text-accent-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-2"
             >
               View site <ExternalLink size={14} />
             </Link>
