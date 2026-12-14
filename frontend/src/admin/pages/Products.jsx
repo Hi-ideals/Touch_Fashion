@@ -11,6 +11,7 @@ import FormField from "../components/FormField";
 import ImageUploadField from "../components/ImageUploadField";
 import ProductGallery from "../components/ProductGallery";
 import BulkImportModal from "../components/BulkImportModal";
+import ImageLightbox from "../components/ImageLightbox";
 import Pagination from "../components/Pagination";
 import { productsApi } from "../../api/admin";
 import { productFormSchema } from "../schemas";
@@ -104,6 +105,7 @@ export default function Products() {
   const [serverError, setServerError] = useState("");
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState(null);
 
   // Public (not /api/admin/categories) so EDITOR - who can manage products but
   // not categories - can still see the list to assign products to a category.
@@ -217,7 +219,7 @@ export default function Products() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name..."
-            className="form-input pl-9"
+            className="form-input !pl-9"
           />
         </div>
         {products && (
@@ -239,19 +241,24 @@ export default function Products() {
             key: "img",
             label: "",
             render: (row) => (
-              <div className="h-10 w-10 overflow-hidden rounded-md bg-gray-100">
+              <button
+                type="button"
+                onClick={() => setPreviewImage({ src: imageUrl(row.img), alt: row.name })}
+                className="block h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 transition-all hover:scale-105 hover:shadow-md"
+                aria-label={`View ${row.name} image`}
+              >
                 <img src={imageUrl(row.img)} alt="" className="h-full w-full object-cover" />
-              </div>
+              </button>
             ),
           },
-          { key: "name", label: "Name" },
-          { key: "category", label: "Category", render: (r) => r.category?.displayName },
-          { key: "minOrderQty", label: "Min. Order" },
+          { key: "name", label: "Name", render: (row) => <span className="font-semibold text-gray-900">{row.name}</span> },
+          { key: "category", label: "Category", render: (r) => <span className="text-accent-700">{r.category?.displayName}</span> },
+          { key: "minOrderQty", label: "Min. Order", render: (r) => <span className="font-semibold">{r.minOrderQty}</span> },
           {
             key: "isActive",
             label: "Status",
             render: (row) => (
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                 {row.isActive ? "Active" : "Hidden"}
               </span>
             ),
@@ -285,6 +292,12 @@ export default function Products() {
         open={bulkImportOpen}
         onClose={() => setBulkImportOpen(false)}
         onImported={invalidate}
+      />
+
+      <ImageLightbox
+        src={previewImage?.src}
+        alt={previewImage?.alt}
+        onClose={() => setPreviewImage(null)}
       />
     </div>
   );
