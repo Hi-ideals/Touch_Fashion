@@ -138,7 +138,7 @@ export default function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-white via-brand-50/30 to-accent-50/30 px-4 py-3 shadow-sm backdrop-blur lg:px-6">
+        <header className="relative z-30 flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-white via-brand-50/30 to-accent-50/30 px-4 py-3 shadow-sm backdrop-blur lg:px-6">
           <button className="rounded-md p-2 text-gray-600 hover:bg-gray-100 lg:hidden" onClick={() => setMobileOpen(true)}>
             <Menu size={22} />
           </button>
