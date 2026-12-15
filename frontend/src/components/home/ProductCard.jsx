@@ -7,7 +7,7 @@ export default function ProductCard({ product, categorySlug }) {
       to={`/products/${categorySlug}/${product.slug}`}
       className="group overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-lg"
     >
-      <div className="aspect-[4/5] w-full overflow-hidden bg-gray-100">
+      <div className="aspect-[2/3] w-full overflow-hidden bg-gray-100">
         <img
           src={imageUrl(product.img)}
           alt={product.name}

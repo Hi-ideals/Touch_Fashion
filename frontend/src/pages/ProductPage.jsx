@@ -42,8 +42,8 @@ export default function ProductPage() {
         />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <div>
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-gray-100">
+          <div className="mx-auto w-full max-w-[30rem]">
+            <div className="aspect-[2/3] w-full overflow-hidden rounded-xl bg-gray-100">
               <img
                 src={imageUrl(gallery[activeImage])}
                 alt={product.name}
