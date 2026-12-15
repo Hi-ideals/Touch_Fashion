@@ -7,6 +7,7 @@ import SectionHeading from "../components/ui/SectionHeading";
 import Breadcrumb from "../components/ui/Breadcrumb";
 import Spinner from "../components/ui/Spinner";
 import WhyChooseUs from "../components/home/WhyChooseUs";
+import ClientsSection from "../components/home/ClientsSection";
 import { getPage } from "../api/public";
 import { imageUrl } from "../api/client";
 import { useSettings } from "../hooks/usePublicData";
@@ -103,6 +104,7 @@ export default function About() {
       </section>
 
       <WhyChooseUs page={whyChooseUsPage} />
+      <ClientsSection />
 
       {/* Vision & Mission */}
       <section className="bg-gray-50 py-16">

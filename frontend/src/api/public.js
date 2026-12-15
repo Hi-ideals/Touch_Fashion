@@ -16,6 +16,8 @@ export const getHeroSlides = () => api.get("/hero-slides").then((r) => r.data);
 
 export const getTestimonials = () => api.get("/testimonials").then((r) => r.data);
 
+export const getClients = () => api.get("/clients").then((r) => r.data);
+
 export const getFaqs = () => api.get("/faqs").then((r) => r.data);
 
 export const getPage = (key) =>

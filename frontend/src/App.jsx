@@ -19,6 +19,7 @@ import Categories from "./admin/pages/Categories";
 import Products from "./admin/pages/Products";
 import HeroSlides from "./admin/pages/HeroSlides";
 import Testimonials from "./admin/pages/Testimonials";
+import Clients from "./admin/pages/Clients";
 import Faqs from "./admin/pages/Faqs";
 import Blog from "./admin/pages/Blog";
 import PagesAdmin from "./admin/pages/PagesAdmin";
@@ -71,6 +72,14 @@ function App() {
           element={
             <ProtectedRoute roles={["ADMIN"]}>
               <HeroSlides />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="clients"
+          element={
+            <ProtectedRoute roles={["ADMIN"]}>
+              <Clients />
             </ProtectedRoute>
           }
         />

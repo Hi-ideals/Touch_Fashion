@@ -3,7 +3,7 @@ import { ImageUp, X } from "lucide-react";
 import { imageUrl } from "../../api/client";
 import { uploadApi } from "../../api/admin";
 
-export default function ImageUploadField({ label, value, onChange }) {
+export default function ImageUploadField({ label, value, onChange, fit = "cover" }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -30,7 +30,7 @@ export default function ImageUploadField({ label, value, onChange }) {
       <div className="flex items-center gap-3">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
           {value ? (
-            <img src={imageUrl(value)} alt="" className="h-full w-full object-cover" />
+            <img src={imageUrl(value)} alt="" className={`h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`} />
           ) : (
             <ImageUp size={20} className="text-gray-300" />
           )}

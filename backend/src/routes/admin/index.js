@@ -10,6 +10,7 @@ router.use("/categories", require("../../modules/categories/categories.admin.rou
 router.use("/products", require("../../modules/products/products.admin.routes"));
 router.use("/hero-slides", require("../../modules/heroSlides/heroSlides.admin.routes"));
 router.use("/testimonials", require("../../modules/testimonials/testimonials.admin.routes"));
+router.use("/clients", require("../../modules/clients/clients.admin.routes"));
 router.use("/pages", require("../../modules/pages/pages.admin.routes"));
 router.use("/faqs", require("../../modules/faqs/faqs.admin.routes"));
 router.use("/blog", require("../../modules/blog/blog.admin.routes"));

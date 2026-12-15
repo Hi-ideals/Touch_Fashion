@@ -19,6 +19,7 @@ function resource(path) {
 export const categoriesApi = resource("categories");
 export const heroSlidesApi = resource("hero-slides");
 export const testimonialsApi = resource("testimonials");
+export const clientsApi = resource("clients");
 export const faqsApi = resource("faqs");
 export const blogApi = resource("blog");
 

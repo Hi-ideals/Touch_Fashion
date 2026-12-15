@@ -14,6 +14,7 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../src/shared/lib/prisma");
 const categoryMeta = require("./category-meta");
 const referenceData = require("./reference-data.json");
+const seedClients = require("./seed-clients");
 
 function productDescription(name, categoryDisplayName) {
   return `Premium quality ${name} manufactured by Touch Fashion. Suitable for bulk orders with custom logo embroidery and pan-India delivery. Category: ${categoryDisplayName}.`;
@@ -259,6 +260,7 @@ async function main() {
   await seedCategoriesAndProducts();
   await seedHeroSlides();
   await seedTestimonials();
+  await seedClients();
   await seedFaqs();
   await seedPages();
   await seedAdmin();

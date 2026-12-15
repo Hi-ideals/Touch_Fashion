@@ -5,6 +5,7 @@ import TrustMarquee from "../components/home/TrustMarquee";
 import OneBrandSection from "../components/home/OneBrandSection";
 import CategoriesGrid from "../components/home/CategoriesGrid";
 import WhyChooseUs from "../components/home/WhyChooseUs";
+import ClientsSection from "../components/home/ClientsSection";
 import TestimonialsSection from "../components/home/TestimonialsSection";
 import Spinner from "../components/ui/Spinner";
 import { useHeroSlides, useCategories, useTestimonials, useSettings } from "../hooks/usePublicData";
@@ -39,6 +40,7 @@ export default function Home() {
           <OneBrandSection categories={categories} />
           {SHOW_CATEGORIES_GRID && <CategoriesGrid categories={categories} />}
           <WhyChooseUs page={whyChooseUsPage} />
+          <ClientsSection />
           <TestimonialsSection testimonials={testimonials} />
         </>
       )}

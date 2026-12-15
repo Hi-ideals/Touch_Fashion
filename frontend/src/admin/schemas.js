@@ -62,3 +62,10 @@ export const productFormSchema = z.object({
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
+
+export const clientFormSchema = z.object({
+  name: z.string().trim().min(1, "Name is required"),
+  logo: z.string().min(1, "Logo is required"),
+  sortOrder: z.coerce.number().int().optional(),
+  isActive: z.coerce.boolean().optional(),
+});
