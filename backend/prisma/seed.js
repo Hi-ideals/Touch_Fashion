@@ -29,8 +29,8 @@ async function seedSettings() {
       siteName: "Touch Fashion",
       tagline: "Expect the Change",
       siteUrl: "https://www.touchfashion.in",
-      logoUrl: "", // No real logo image file yet - upload one via admin settings. Never reuse the
-                   // downloaded reference site's logo.webp, which is Sneha Garments' own mark.
+      logoUrl: "/images/logo.png", // Touch Fashion's own logo. Never use the downloaded reference
+                                   // site's logo.webp, which is Sneha Garments' own mark.
       phonePrimary: "+91 92433 30021",
       phoneSecondary: "+91 72592 80002",
       email: "", // Not on the business card - add via admin panel when available.

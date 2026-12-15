@@ -6,6 +6,7 @@ Dockerfile.*
 /compose*.yml
 /nginx/
 /DEPLOYMENT.md
+/deployment-flow.*
 # Compose settings and the generated secrets inside them
 /.env
 /.env.*
