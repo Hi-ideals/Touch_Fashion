@@ -1,0 +1,11 @@
+# Local-only deployment files (Docker + nginx). Kept on this machine, never pushed.
+Dockerfile
+Dockerfile.*
+.dockerignore
+/docker-compose*.yml
+/compose*.yml
+/nginx/
+/DEPLOYMENT.md
+# Compose settings and the generated secrets inside them
+/.env
+/.env.*
