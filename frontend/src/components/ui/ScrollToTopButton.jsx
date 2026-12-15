@@ -16,7 +16,8 @@ export default function ScrollToTopButton() {
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll to top"
-      className="fixed bottom-24 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-accent-700 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-accent-800 hover:shadow-xl sm:bottom-4"
+      // On mobile it sits one gap above the call/WhatsApp stack in FloatingActions.
+      className="fixed bottom-[8.5rem] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-accent-700 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-accent-800 hover:shadow-xl sm:bottom-4 sm:h-11 sm:w-11"
     >
       <ArrowUp size={20} />
     </button>
