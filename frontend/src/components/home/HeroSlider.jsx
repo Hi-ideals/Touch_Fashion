@@ -29,7 +29,7 @@ export default function HeroSlider({ slides }) {
               i === index ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
-            <img src={imageUrl(slide.image)} alt={slide.title} className="h-full w-full object-cover" />
+            <img src={imageUrl(slide.image)} alt={slide.title} className="h-full w-full object-cover object-top" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
             <div className="container-page absolute inset-0 flex items-center">
               <div className="max-w-xl text-white">
