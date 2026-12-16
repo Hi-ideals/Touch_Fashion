@@ -1,56 +1,207 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
 import AdminPageHeader from "../components/AdminPageHeader";
 import DataTable from "../components/DataTable";
 import Modal from "../components/Modal";
 import FormField from "../components/FormField";
 import { pagesApi } from "../../api/admin";
+import { CONTENT_ICONS } from "../../lib/contentIcons";
 
-function PageForm({ item, onSubmit, onCancel, saving, serverError }) {
-  const [key, setKey] = useState(item?.key || "");
-  const [title, setTitle] = useState(item?.title || "");
-  const [contentText, setContentText] = useState(item ? JSON.stringify(item.content, null, 2) : "{\n  \n}");
-  const [jsonError, setJsonError] = useState("");
+// The content blocks the website actually displays.
+const BLOCKS = [
+  { key: "about", name: "About Us page", defaultTitle: "About Touch Fashion" },
+  { key: "whyChooseUs", name: "Why Choose Us (Home and About)", defaultTitle: "Why Choose Touch Fashion" },
+];
+
+/** A list of repeating entries (numbers, cards) with add and remove buttons. */
+function Repeater({ label, hint, itemName, items, onChange, blank, children }) {
+  const update = (index, field, value) =>
+    onChange(items.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+
+  return (
+    <div>
+      <p className="text-sm font-medium text-gray-700">{label}</p>
+      {hint && <p className="text-xs text-gray-400">{hint}</p>}
+
+      <div className="mt-2 space-y-3">
+        {items.map((item, index) => (
+          <div key={index} className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
+                {itemName} {index + 1}
+              </p>
+              <button
+                type="button"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+                className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-600"
+              >
+                <Trash2 size={13} /> Remove
+              </button>
+            </div>
+            {children(item, (field, value) => update(index, field, value))}
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onChange([...items, { ...blank }])}
+        className="mt-3 flex items-center gap-1.5 rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 hover:border-brand-400 hover:text-brand-700"
+      >
+        <Plus size={15} /> Add {itemName.toLowerCase()}
+      </button>
+    </div>
+  );
+}
+
+function AboutFields({ content, setContent }) {
+  return (
+    <>
+      <FormField label="Heading">
+        <input
+          value={content.heading}
+          onChange={(e) => setContent({ ...content, heading: e.target.value })}
+          className="form-input"
+        />
+      </FormField>
+      <FormField label="Description" hint="Leave an empty line to start a new paragraph.">
+        <textarea
+          value={content.text}
+          onChange={(e) => setContent({ ...content, text: e.target.value })}
+          rows={9}
+          className="form-input"
+        />
+      </FormField>
+      <Repeater
+        label="Highlight numbers"
+        hint='Shown under the description, e.g. "200+" and "Products Catalogued". Three fit best.'
+        itemName="Number"
+        items={content.stats}
+        onChange={(stats) => setContent({ ...content, stats })}
+        blank={{ value: "", label: "" }}
+      >
+        {(stat, set) => (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr]">
+            <FormField label="Number">
+              <input value={stat.value} onChange={(e) => set("value", e.target.value)} className="form-input" />
+            </FormField>
+            <FormField label="Caption">
+              <input value={stat.label} onChange={(e) => set("label", e.target.value)} className="form-input" />
+            </FormField>
+          </div>
+        )}
+      </Repeater>
+    </>
+  );
+}
+
+function WhyChooseUsFields({ content, setContent }) {
+  return (
+    <>
+      <FormField label="Small heading" hint="The short line shown above the title.">
+        <input
+          value={content.subtitle}
+          onChange={(e) => setContent({ ...content, subtitle: e.target.value })}
+          className="form-input"
+        />
+      </FormField>
+      <Repeater
+        label="Cards"
+        hint="Four fit best in one row."
+        itemName="Card"
+        items={content.items}
+        onChange={(items) => setContent({ ...content, items })}
+        blank={{ icon: "Star", title: "", description: "" }}
+      >
+        {(card, set) => {
+          const { Icon } = CONTENT_ICONS[card.icon] || CONTENT_ICONS.Star;
+          return (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Heading">
+                  <input value={card.title} onChange={(e) => set("title", e.target.value)} className="form-input" />
+                </FormField>
+                <FormField label="Icon">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                      <Icon size={18} />
+                    </span>
+                    <select value={card.icon} onChange={(e) => set("icon", e.target.value)} className="form-input">
+                      {Object.entries(CONTENT_ICONS).map(([value, option]) => (
+                        <option key={value} value={value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </FormField>
+              </div>
+              <FormField label="Description">
+                <textarea
+                  value={card.description}
+                  onChange={(e) => set("description", e.target.value)}
+                  rows={2}
+                  className="form-input"
+                />
+              </FormField>
+            </div>
+          );
+        }}
+      </Repeater>
+    </>
+  );
+}
+
+// Stored content -> what the form edits.
+function toForm(key, content = {}) {
+  if (key === "about") {
+    return {
+      heading: content.heading || "",
+      text: (content.paragraphs || []).join("\n\n"),
+      stats: content.stats || [],
+    };
+  }
+  return { subtitle: content.subtitle || "", items: content.items || [] };
+}
+
+// Form values -> what gets stored. Fields the form does not show are kept.
+function toContent(key, form, original = {}) {
+  if (key === "about") {
+    return {
+      ...original,
+      heading: form.heading.trim(),
+      paragraphs: form.text
+        .split(/\n\s*\n/)
+        .map((p) => p.trim())
+        .filter(Boolean),
+      stats: form.stats.filter((s) => s.value?.trim() || s.label?.trim()),
+    };
+  }
+  return {
+    ...original,
+    subtitle: form.subtitle.trim(),
+    items: form.items.filter((c) => c.title?.trim() || c.description?.trim()),
+  };
+}
+
+function PageForm({ block, onSubmit, onCancel, saving, serverError }) {
+  const [title, setTitle] = useState(block.title);
+  const [content, setContent] = useState(() => toForm(block.key, block.content));
+  const Fields = block.key === "about" ? AboutFields : WhyChooseUsFields;
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!key.trim()) {
-      setJsonError("Key is required");
-      return;
-    }
-    let parsed;
-    try {
-      parsed = JSON.parse(contentText);
-    } catch {
-      setJsonError("Content must be valid JSON");
-      return;
-    }
-    setJsonError("");
-    onSubmit(key.trim(), { title, content: parsed });
+    onSubmit(block.key, { title: title.trim(), content: toContent(block.key, content, block.content) });
   };
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
-      <FormField label="Key *" hint='Unique identifier used by the frontend, e.g. "whyChooseUs", "about"'>
-        <input
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          disabled={!!item}
-          className="form-input"
-        />
-      </FormField>
       <FormField label="Title">
         <input value={title} onChange={(e) => setTitle(e.target.value)} className="form-input" />
       </FormField>
-      <FormField label="Content (JSON) *" error={jsonError ? { message: jsonError } : null}>
-        <textarea
-          value={contentText}
-          onChange={(e) => setContentText(e.target.value)}
-          rows={14}
-          className="form-input font-mono text-xs"
-          spellCheck={false}
-        />
-      </FormField>
+
+      <Fields content={content} setContent={setContent} />
 
       {serverError && <p className="text-sm text-red-600">{serverError}</p>}
 
@@ -68,64 +219,71 @@ function PageForm({ item, onSubmit, onCancel, saving, serverError }) {
 
 export default function PagesAdmin() {
   const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["admin", "pages"], queryFn: pagesApi.list });
+  const { data, isLoading, isError } = useQuery({ queryKey: ["admin", "pages"], queryFn: pagesApi.list });
 
-  const [modalItem, setModalItem] = useState(undefined);
+  const [editing, setEditing] = useState(null);
   const [serverError, setServerError] = useState("");
-
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "pages"] });
 
   const saveMutation = useMutation({
     mutationFn: ({ key, data }) => pagesApi.upsert(key, data),
     onSuccess: () => {
-      invalidate();
-      setModalItem(undefined);
+      queryClient.invalidateQueries({ queryKey: ["admin", "pages"] });
+      queryClient.invalidateQueries({ queryKey: ["pages"] });
+      setEditing(null);
     },
     onError: (err) => setServerError(err.response?.data?.error || "Failed to save content"),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: pagesApi.remove,
-    onSuccess: invalidate,
-    onError: (err) => alert(err.response?.data?.error || "Failed to delete"),
-  });
+  // Always list every block, so one that is missing from the database can still be filled in.
+  // Nothing is listed if loading failed: saving a blank form would overwrite the stored content.
+  const rows =
+    !isError && data
+      ? BLOCKS.map((block) => {
+          const saved = data.find((page) => page.key === block.key);
+          return { ...block, ...saved, title: saved?.title ?? block.defaultTitle };
+        })
+      : [];
 
   return (
     <div>
-      <AdminPageHeader title="Page Content" onAdd={() => setModalItem(null)} addLabel="Add Content Block" />
+      <AdminPageHeader title="Page Content" />
       <p className="mb-4 -mt-3 text-sm text-gray-500">
-        Structured content blocks used across the site, like the "Why Choose Us" section on the homepage. Edited as raw JSON.
+        Click the pencil to change the text shown on the website.
       </p>
 
       <DataTable
         isLoading={isLoading}
-        rows={data}
+        rows={rows}
         rowKey="key"
+        emptyMessage="Could not load the page content. Please refresh."
         onEdit={(row) => {
           setServerError("");
-          setModalItem(row);
-        }}
-        onDelete={(row) => {
-          if (confirm(`Delete page content "${row.key}"?`)) deleteMutation.mutate(row.key);
+          setEditing(row);
         }}
         columns={[
-          { key: "key", label: "Key" },
+          { key: "name", label: "Section" },
           { key: "title", label: "Title" },
-          { key: "updatedAt", label: "Updated", render: (r) => new Date(r.updatedAt).toLocaleString() },
+          {
+            key: "updatedAt",
+            label: "Updated",
+            render: (r) => (r.updatedAt ? new Date(r.updatedAt).toLocaleString() : "-"),
+          },
         ]}
       />
 
-      <Modal open={modalItem !== undefined} onClose={() => setModalItem(undefined)} title={modalItem ? `Edit "${modalItem.key}"` : "Add Content Block"} wide>
-        <PageForm
-          item={modalItem}
-          onSubmit={(key, data) => {
-            setServerError("");
-            saveMutation.mutate({ key, data });
-          }}
-          onCancel={() => setModalItem(undefined)}
-          saving={saveMutation.isPending}
-          serverError={serverError}
-        />
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `Edit ${editing.name}` : ""} wide>
+        {editing && (
+          <PageForm
+            block={editing}
+            onSubmit={(key, data) => {
+              setServerError("");
+              saveMutation.mutate({ key, data });
+            }}
+            onCancel={() => setEditing(null)}
+            saving={saveMutation.isPending}
+            serverError={serverError}
+          />
+        )}
       </Modal>
     </div>
   );

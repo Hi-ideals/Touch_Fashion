@@ -1,8 +1,6 @@
-import { ShieldCheck, Truck, Palette, Clock, Award, Users, Star } from "lucide-react";
 import Container from "../ui/Container";
 import SectionHeading from "../ui/SectionHeading";
-
-const ICONS = { ShieldCheck, Truck, Palette, Clock, Award, Users, Star };
+import { CONTENT_ICONS } from "../../lib/contentIcons";
 
 export default function WhyChooseUs({ page }) {
   if (!page?.content?.items?.length) return null;
@@ -14,7 +12,7 @@ export default function WhyChooseUs({ page }) {
         <SectionHeading eyebrow={subtitle} title={page.title || "Why Choose Us"} />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item, i) => {
-            const Icon = ICONS[item.icon] || Star;
+            const { Icon } = CONTENT_ICONS[item.icon] || CONTENT_ICONS.Star;
             return (
               <div key={i} className="rounded-xl bg-white p-6 text-center shadow-sm">
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
