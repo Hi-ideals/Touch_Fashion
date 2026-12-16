@@ -65,7 +65,7 @@ export default function Settings() {
             <input {...register("tagline")} className="form-input" />
           </FormField>
           <FormField label="Logo" full>
-            <ImageUploadField value={watch("logoUrl")} onChange={(v) => setValue("logoUrl", v)} />
+            <ImageUploadField fit="contain" value={watch("logoUrl")} onChange={(v) => setValue("logoUrl", v)} />
           </FormField>
           <FormField label="ISO Certification">
             <input {...register("isoCertification")} className="form-input" />

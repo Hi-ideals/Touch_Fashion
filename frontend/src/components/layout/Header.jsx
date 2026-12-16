@@ -5,7 +5,7 @@ import Container from "../ui/Container";
 import { WhatsAppIcon } from "../ui/SocialIcons";
 import { useSettings, useCategories } from "../../hooks/usePublicData";
 import { whatsappUrl } from "../../lib/whatsapp";
-import { imageUrl } from "../../api/client";
+import BrandLogo from "../ui/BrandLogo";
 
 function NavItem({ to, children, end, onClick }) {
   return (
@@ -77,7 +77,7 @@ export default function Header() {
       <Container className="flex items-center justify-between py-4">
         <Link to="/" className="flex items-center gap-2">
           {settings?.logoUrl ? (
-            <img src={imageUrl(settings.logoUrl)} alt={settings.siteName} className="h-10 w-auto" />
+            <BrandLogo settings={settings} className="h-10 xl:h-12" />
           ) : (
             <span className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-700 text-sm font-extrabold text-white">

@@ -6,7 +6,7 @@ import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../hooks/usePublicData";
-import { imageUrl } from "../../api/client";
+import BrandLogo from "../../components/ui/BrandLogo";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
@@ -53,7 +53,7 @@ export default function Login() {
         <div className="p-8">
           <div className="mb-7 flex flex-col items-center text-center">
             {settings?.logoUrl ? (
-              <img src={imageUrl(settings.logoUrl)} alt={settings.siteName} className="h-14 w-auto drop-shadow-sm" />
+              <BrandLogo settings={settings} className="h-16" />
             ) : (
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-accent-700 text-white shadow-lg shadow-brand-900/20">
                 <Lock size={24} />

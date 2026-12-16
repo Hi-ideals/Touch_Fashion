@@ -4,7 +4,7 @@ import Container from "../ui/Container";
 import { FacebookIcon, InstagramIcon, TwitterIcon, YoutubeIcon } from "../ui/SocialIcons";
 import { useSettings, useCategories } from "../../hooks/usePublicData";
 import { whatsappUrl } from "../../lib/whatsapp";
-import { imageUrl } from "../../api/client";
+import BrandLogo from "../ui/BrandLogo";
 
 function ColumnHeading({ children }) {
   return (
@@ -36,11 +36,7 @@ export default function Footer() {
         <div>
           <Link to="/" className="flex items-center gap-2.5">
             {settings?.logoUrl ? (
-              <img
-                src={imageUrl(settings.logoUrl)}
-                alt={settings.siteName}
-                className="h-9 w-auto brightness-0 invert"
-              />
+              <BrandLogo settings={settings} onDark className="h-12" />
             ) : (
               <>
                 <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-600 text-sm font-extrabold text-white">
