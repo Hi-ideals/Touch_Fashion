@@ -7,7 +7,8 @@ const settingsSchema = z.object({
   logoUrl: z.string().trim().optional().nullable(),
   phonePrimary: z.string().trim().optional().nullable(),
   phoneSecondary: z.string().trim().optional().nullable(),
-  email: z.string().trim().email().optional().nullable(),
+  // May be left blank; if filled in it must be a real address.
+  email: z.union([z.string().trim().length(0), z.string().trim().email()]).optional().nullable(),
   addressLine1: z.string().trim().optional().nullable(),
   addressLine2: z.string().trim().optional().nullable(),
   city: z.string().trim().optional().nullable(),
