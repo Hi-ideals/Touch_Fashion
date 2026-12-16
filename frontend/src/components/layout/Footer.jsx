@@ -168,13 +168,25 @@ export default function Footer() {
       </Container>
 
       <div className="relative border-t border-white/10">
-        <Container className="flex flex-col items-center justify-between gap-2 py-5 text-center text-xs font-medium text-slate-500 sm:flex-row sm:text-left">
+        {/* Extra right padding keeps the floating buttons from covering this text. */}
+        <Container className="flex flex-col items-start justify-between gap-2 py-5 !pr-20 text-xs font-medium text-slate-500 sm:flex-row sm:items-center">
           <p>
             Copyright &copy; {year} {settings?.siteName || "Touch Fashion"}. All rights reserved.
           </p>
           {settings?.isoCertification && (
             <p className="font-bold uppercase tracking-wide text-brand-500">{settings.isoCertification} Certified</p>
           )}
+          <p>
+            Developed By :{" "}
+            <a
+              href="https://hiideals.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-slate-300 transition-colors hover:text-white hover:underline"
+            >
+              Hi-Ideals
+            </a>
+          </p>
         </Container>
       </div>
     </footer>
