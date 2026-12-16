@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../hooks/usePublicData";
 import BrandLogo from "../../components/ui/BrandLogo";
 import { navItems } from "./navItems";
+import Toaster from "../components/Toaster";
 
 const ROLE_LABEL = { SUPER_ADMIN: "Admin", ADMIN: "Admin", EDITOR: "Editor" };
 
@@ -155,6 +156,8 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <Toaster />
     </div>
   );
 }

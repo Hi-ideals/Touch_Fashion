@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { CheckCircle2 } from "lucide-react";
 import FormField from "../components/FormField";
 import ImageUploadField from "../components/ImageUploadField";
 import Spinner from "../../components/ui/Spinner";
@@ -23,7 +22,6 @@ export default function Settings() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["admin", "settings"], queryFn: settingsApi.get });
   const [serverError, setServerError] = useState("");
-  const [saved, setSaved] = useState(false);
 
   const { register, handleSubmit, watch, setValue } = useForm({ values: data });
 
@@ -32,8 +30,6 @@ export default function Settings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "settings"] });
       queryClient.invalidateQueries({ queryKey: ["settings"] }); // public site cache too
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
     },
     onError: (err) => setServerError(err.response?.data?.error || "Failed to save settings"),
   });
@@ -49,11 +45,6 @@ export default function Settings() {
     <div>
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-2xl font-extrabold text-gray-900">Site Settings</h1>
-        {saved && (
-          <span className="flex items-center gap-1.5 text-sm font-medium text-green-600">
-            <CheckCircle2 size={16} /> Saved
-          </span>
-        )}
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

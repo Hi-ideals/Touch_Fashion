@@ -1,4 +1,5 @@
 import axios from "axios";
+import { showToast } from "../lib/toast";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -21,6 +22,24 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+});
+
+// Every successful admin change confirms itself with a toast. Signing in and
+// uploading a picture are not saves, and bulk import shows its own result list.
+const TOAST_MESSAGES = {
+  post: "Added successfully",
+  put: "Saved successfully",
+  patch: "Saved successfully",
+  delete: "Deleted successfully",
+};
+const NO_TOAST = ["/admin/login", "/admin/upload", "/admin/products/bulk-import"];
+
+api.interceptors.response.use((response) => {
+  const { method, url = "" } = response.config;
+  if (TOAST_MESSAGES[method] && url.startsWith("/admin") && !NO_TOAST.includes(url)) {
+    showToast(TOAST_MESSAGES[method]);
+  }
+  return response;
 });
 
 export function imageUrl(path) {
