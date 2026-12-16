@@ -43,7 +43,7 @@ export default function Header() {
   const waUrl = whatsappUrl(settings);
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className="sticky top-0 z-50 border-b-[3px] border-brand-600 bg-white shadow-md">
       {/* Top info bar */}
       <div className="hidden bg-gradient-to-r from-brand-800 via-brand-700 to-brand-800 text-white sm:block">
         <Container className="flex items-center justify-between py-2 text-xs">
