@@ -63,7 +63,8 @@ export default function OneBrandSection({ categories }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+        {/* auto-rows-fr keeps every row, and so every card, the same height. */}
+        <div className="grid auto-rows-fr grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
           {categories.map((cat) => {
             const color = CARD_COLORS[cat.slug] || "#1f2c4f";
             const cutout = CUTOUT_IMAGES[cat.slug];
@@ -74,25 +75,24 @@ export default function OneBrandSection({ categories }) {
                     src={cutout ? imageUrl(cutout) : imageUrl(cat.image)}
                     alt={cat.displayName}
                     loading="lazy"
-                    className={
-                      cutout
-                        ? "h-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                        : "h-full w-full rounded-t-lg object-cover transition-transform duration-300 group-hover:scale-105"
-                    }
+                    // Same 3:4 frame for every photo, so categories without a cutout match the rest.
+                    className={`aspect-[3/4] h-full w-auto object-cover transition-transform duration-300 group-hover:scale-105 ${
+                      cutout ? "" : "rounded-t-lg"
+                    }`}
                   />
                 </div>
                 <div
-                  className="relative z-0 -mt-10 rounded-lg p-3 pt-12 shadow-md transition-transform duration-300 group-hover:-translate-y-1 sm:p-4 sm:pt-14"
+                  className="relative z-0 -mt-10 flex flex-1 flex-col rounded-lg p-3 pt-12 shadow-md transition-transform duration-300 group-hover:-translate-y-1 sm:p-4 sm:pt-14"
                   style={{ backgroundColor: color }}
                 >
                   <span className="mb-1.5 block h-0.5 w-7 bg-brand-400 sm:mb-2 sm:w-8" />
                   <p className="text-[9px] font-semibold uppercase tracking-wide text-gray-300 sm:text-[11px]">
                     {TAGLINES[cat.slug] || cat.tagline}
                   </p>
-                  <h3 className="mt-0.5 text-sm font-extrabold uppercase leading-snug text-white sm:mt-1 sm:text-lg">
+                  <h3 className="mb-2 mt-0.5 text-sm font-extrabold uppercase leading-snug text-white sm:mb-3 sm:mt-1 sm:text-lg">
                     {cat.displayName}
                   </h3>
-                  <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-black/25 px-2 py-1 text-[10px] font-semibold text-white transition-colors group-hover:bg-black/40 sm:mt-3 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
+                  <span className="mt-auto inline-flex items-center gap-1 self-start rounded-md bg-black/25 px-2 py-1 text-[10px] font-semibold text-white transition-colors group-hover:bg-black/40 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
                     View Collection <ArrowRight size={11} />
                   </span>
                 </div>
