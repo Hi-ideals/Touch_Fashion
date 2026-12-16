@@ -1,33 +1,37 @@
 import { z } from "zod";
 
+// Empty optional columns come back from the database as null, so edit forms
+// must accept null as well as a missing value.
+const optionalText = z.string().trim().nullish();
+
 export const categoryFormSchema = z.object({
   slug: z.string().trim().min(1, "Required").regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and hyphens only"),
   name: z.string().trim().min(1, "Required"),
   displayName: z.string().trim().min(1, "Required"),
-  tagline: z.string().trim().optional(),
-  description: z.string().trim().optional(),
-  image: z.string().trim().optional(),
+  tagline: optionalText,
+  description: optionalText,
+  image: optionalText,
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
 
 export const heroSlideFormSchema = z.object({
   title: z.string().trim().min(1, "Required"),
-  subtitle: z.string().trim().optional(),
+  subtitle: optionalText,
   image: z.string().trim().min(1, "Image is required"),
-  ctaText: z.string().trim().optional(),
-  ctaHref: z.string().trim().optional(),
-  badge: z.string().trim().optional(),
+  ctaText: optionalText,
+  ctaHref: optionalText,
+  badge: optionalText,
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
 
 export const testimonialFormSchema = z.object({
   name: z.string().trim().min(1, "Required"),
-  role: z.string().trim().optional(),
-  company: z.string().trim().optional(),
+  role: optionalText,
+  company: optionalText,
   quote: z.string().trim().min(1, "Required"),
-  image: z.string().trim().optional(),
+  image: optionalText,
   rating: z.coerce.number().int().min(1).max(5).optional(),
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
@@ -36,7 +40,7 @@ export const testimonialFormSchema = z.object({
 export const faqFormSchema = z.object({
   question: z.string().trim().min(1, "Required"),
   answer: z.string().trim().min(1, "Required"),
-  category: z.string().trim().optional(),
+  category: optionalText,
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
@@ -44,10 +48,10 @@ export const faqFormSchema = z.object({
 export const blogFormSchema = z.object({
   title: z.string().trim().min(1, "Required"),
   slug: z.string().trim().min(1, "Required").regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and hyphens only"),
-  excerpt: z.string().trim().optional(),
+  excerpt: optionalText,
   content: z.string().trim().min(1, "Required"),
-  coverImage: z.string().trim().optional(),
-  author: z.string().trim().optional(),
+  coverImage: optionalText,
+  author: optionalText,
   isPublished: z.boolean().optional(),
 });
 
@@ -56,9 +60,9 @@ export const productFormSchema = z.object({
   name: z.string().trim().min(1, "Required"),
   slug: z.string().trim().min(1, "Required").regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and hyphens only"),
   img: z.string().trim().min(1, "Image is required"),
-  description: z.string().trim().optional(),
-  minOrderQty: z.string().trim().optional(),
-  deliveryDays: z.string().trim().optional(),
+  description: optionalText,
+  minOrderQty: optionalText,
+  deliveryDays: optionalText,
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
