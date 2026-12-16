@@ -7,11 +7,24 @@ import Modal from "../components/Modal";
 import FormField from "../components/FormField";
 import { pagesApi } from "../../api/admin";
 import { CONTENT_ICONS } from "../../lib/contentIcons";
+import { ABOUT_DEFAULTS } from "../../lib/aboutDefaults";
 
 // The content blocks the website actually displays.
 const BLOCKS = [
   { key: "about", name: "About Us page", defaultTitle: "About Touch Fashion" },
   { key: "whyChooseUs", name: "Why Choose Us (Home and About)", defaultTitle: "Why Choose Touch Fashion" },
+  {
+    key: "visionMission",
+    name: "Vision & Mission (About page)",
+    defaultTitle: ABOUT_DEFAULTS.visionMission.title,
+    defaultContent: ABOUT_DEFAULTS.visionMission.content,
+  },
+  {
+    key: "values",
+    name: "Our Values (About page)",
+    defaultTitle: ABOUT_DEFAULTS.values.title,
+    defaultContent: ABOUT_DEFAULTS.values.content,
+  },
 ];
 
 /** A list of repeating entries (numbers, cards) with add and remove buttons. */
@@ -96,6 +109,55 @@ function AboutFields({ content, setContent }) {
   );
 }
 
+/** Cards with an icon, a heading and a description. */
+function IconCards({ hint, items, onChange }) {
+  return (
+    <Repeater
+      label="Cards"
+      hint={hint}
+      itemName="Card"
+      items={items}
+      onChange={onChange}
+      blank={{ icon: "Star", title: "", description: "" }}
+    >
+      {(card, set) => {
+        const { Icon } = CONTENT_ICONS[card.icon] || CONTENT_ICONS.Star;
+        return (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label="Heading">
+                <input value={card.title} onChange={(e) => set("title", e.target.value)} className="form-input" />
+              </FormField>
+              <FormField label="Icon">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                    <Icon size={18} />
+                  </span>
+                  <select value={card.icon} onChange={(e) => set("icon", e.target.value)} className="form-input">
+                    {Object.entries(CONTENT_ICONS).map(([value, option]) => (
+                      <option key={value} value={value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </FormField>
+            </div>
+            <FormField label="Description">
+              <textarea
+                value={card.description}
+                onChange={(e) => set("description", e.target.value)}
+                rows={2}
+                className="form-input"
+              />
+            </FormField>
+          </div>
+        );
+      }}
+    </Repeater>
+  );
+}
+
 function WhyChooseUsFields({ content, setContent }) {
   return (
     <>
@@ -106,52 +168,49 @@ function WhyChooseUsFields({ content, setContent }) {
           className="form-input"
         />
       </FormField>
-      <Repeater
-        label="Cards"
+      <IconCards
         hint="Four fit best in one row."
-        itemName="Card"
         items={content.items}
         onChange={(items) => setContent({ ...content, items })}
-        blank={{ icon: "Star", title: "", description: "" }}
-      >
-        {(card, set) => {
-          const { Icon } = CONTENT_ICONS[card.icon] || CONTENT_ICONS.Star;
-          return (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Heading">
-                  <input value={card.title} onChange={(e) => set("title", e.target.value)} className="form-input" />
-                </FormField>
-                <FormField label="Icon">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-                      <Icon size={18} />
-                    </span>
-                    <select value={card.icon} onChange={(e) => set("icon", e.target.value)} className="form-input">
-                      {Object.entries(CONTENT_ICONS).map(([value, option]) => (
-                        <option key={value} value={value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </FormField>
-              </div>
-              <FormField label="Description">
-                <textarea
-                  value={card.description}
-                  onChange={(e) => set("description", e.target.value)}
-                  rows={2}
-                  className="form-input"
-                />
-              </FormField>
-            </div>
-          );
-        }}
-      </Repeater>
+      />
     </>
   );
 }
+
+function ValuesFields({ content, setContent }) {
+  return (
+    <IconCards
+      hint="Three or six fit best."
+      items={content.items}
+      onChange={(items) => setContent({ ...content, items })}
+    />
+  );
+}
+
+function VisionMissionFields({ content, setContent }) {
+  return ["vision", "mission"].map((name) => {
+    const card = content[name];
+    const set = (field, value) => setContent({ ...content, [name]: { ...card, [field]: value } });
+    return (
+      <div key={name} className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/60 p-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{name}</p>
+        <FormField label="Heading">
+          <input value={card.title} onChange={(e) => set("title", e.target.value)} className="form-input" />
+        </FormField>
+        <FormField label="Description">
+          <textarea value={card.text} onChange={(e) => set("text", e.target.value)} rows={4} className="form-input" />
+        </FormField>
+      </div>
+    );
+  });
+}
+
+const FIELDS = {
+  about: AboutFields,
+  whyChooseUs: WhyChooseUsFields,
+  visionMission: VisionMissionFields,
+  values: ValuesFields,
+};
 
 // Stored content -> what the form edits.
 function toForm(key, content = {}) {
@@ -162,11 +221,18 @@ function toForm(key, content = {}) {
       stats: content.stats || [],
     };
   }
+  if (key === "visionMission") {
+    const card = (c) => ({ title: c?.title || "", text: c?.text || "" });
+    return { vision: card(content.vision), mission: card(content.mission) };
+  }
+  if (key === "values") return { items: content.items || [] };
   return { subtitle: content.subtitle || "", items: content.items || [] };
 }
 
 // Form values -> what gets stored. Fields the form does not show are kept.
 function toContent(key, form, original = {}) {
+  const filledCards = () => form.items.filter((c) => c.title?.trim() || c.description?.trim());
+
   if (key === "about") {
     return {
       ...original,
@@ -178,17 +244,15 @@ function toContent(key, form, original = {}) {
       stats: form.stats.filter((s) => s.value?.trim() || s.label?.trim()),
     };
   }
-  return {
-    ...original,
-    subtitle: form.subtitle.trim(),
-    items: form.items.filter((c) => c.title?.trim() || c.description?.trim()),
-  };
+  if (key === "visionMission") return { ...original, ...form };
+  if (key === "values") return { ...original, items: filledCards() };
+  return { ...original, subtitle: form.subtitle.trim(), items: filledCards() };
 }
 
 function PageForm({ block, onSubmit, onCancel, saving, serverError }) {
   const [title, setTitle] = useState(block.title);
   const [content, setContent] = useState(() => toForm(block.key, block.content));
-  const Fields = block.key === "about" ? AboutFields : WhyChooseUsFields;
+  const Fields = FIELDS[block.key];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -240,7 +304,12 @@ export default function PagesAdmin() {
     !isError && data
       ? BLOCKS.map((block) => {
           const saved = data.find((page) => page.key === block.key);
-          return { ...block, ...saved, title: saved?.title ?? block.defaultTitle };
+          return {
+            ...block,
+            ...saved,
+            title: saved?.title ?? block.defaultTitle,
+            content: saved?.content ?? block.defaultContent,
+          };
         })
       : [];
 

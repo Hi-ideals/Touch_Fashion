@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Eye, Target, Users, Award, Heart, Sparkles, ShieldCheck, Globe, CheckCircle2, MessageCircle } from "lucide-react";
+import { Eye, Target, CheckCircle2, MessageCircle } from "lucide-react";
 import SeoHead from "../components/seo/SeoHead";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
@@ -12,39 +12,8 @@ import { getPage } from "../api/public";
 import { imageUrl } from "../api/client";
 import { useSettings } from "../hooks/usePublicData";
 import { whatsappUrl } from "../lib/whatsapp";
-
-const VALUES = [
-  {
-    Icon: Users,
-    title: "Client Happiness",
-    text: "Every order is a relationship, not a transaction — we aim to earn repeat business through consistency and care.",
-  },
-  {
-    Icon: Award,
-    title: "Quality First",
-    text: "Fabric, stitching and fit are checked at every stage so what reaches you is ready to wear, not just ready to ship.",
-  },
-  {
-    Icon: Heart,
-    title: "Responsible Manufacturing",
-    text: "We keep an eye on waste and material sourcing, aiming to run our unit in a way we can stand behind.",
-  },
-  {
-    Icon: Sparkles,
-    title: "Craftsmanship",
-    text: "Our tailoring team brings years of hands-on experience and genuine pride to every garment that leaves the floor.",
-  },
-  {
-    Icon: ShieldCheck,
-    title: "Safe & Fair Workplace",
-    text: "A safe, respectful environment for everyone who works with us is non-negotiable, not an afterthought.",
-  },
-  {
-    Icon: Globe,
-    title: "Nationwide Delivery",
-    text: "From Bidar to anywhere in India, we pack and ship bulk orders reliably, wherever your institution is based.",
-  },
-];
+import { CONTENT_ICONS } from "../lib/contentIcons";
+import { ABOUT_DEFAULTS } from "../lib/aboutDefaults";
 
 export default function About() {
   const { data: page, isLoading } = useQuery({
@@ -55,12 +24,23 @@ export default function About() {
     queryKey: ["pages", "whyChooseUs"],
     queryFn: () => getPage("whyChooseUs"),
   });
+  const { data: visionMissionPage } = useQuery({
+    queryKey: ["pages", "visionMission"],
+    queryFn: () => getPage("visionMission"),
+  });
+  const { data: valuesPage } = useQuery({
+    queryKey: ["pages", "values"],
+    queryFn: () => getPage("values"),
+  });
   const { data: settings } = useSettings();
   const waUrl = whatsappUrl(settings, "Hi, I'd like a quote for bulk uniforms");
 
   if (isLoading) return <Spinner />;
 
   const content = page?.content || {};
+  // null means never saved (use the default text); undefined means still loading.
+  const visionMission = visionMissionPage === null ? ABOUT_DEFAULTS.visionMission : visionMissionPage;
+  const values = valuesPage === null ? ABOUT_DEFAULTS.values : valuesPage;
 
   return (
     <>
@@ -107,54 +87,58 @@ export default function About() {
       <ClientsSection />
 
       {/* Vision & Mission */}
-      <section className="bg-gray-50 py-16">
-        <Container>
-          <SectionHeading title="Vision & Mission" />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="group rounded-xl border border-gray-200 bg-white p-7 shadow-sm transition-shadow hover:shadow-md">
-              <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                <Eye size={22} />
-              </span>
-              <h3 className="mt-5 text-lg font-extrabold text-gray-900">Our Vision</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">
-                To grow into one of India's most dependable uniform manufacturers — recognized for the quality of our
-                work, the reliability of our delivery, and the trust our clients place in us year after year.
-              </p>
+      {visionMission && (
+        <section className="bg-gray-50 py-16">
+          <Container>
+            <SectionHeading title={visionMission.title || "Vision & Mission"} />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {[
+                { Icon: Eye, ...visionMission.content?.vision },
+                { Icon: Target, ...visionMission.content?.mission },
+              ]
+                .filter((card) => card.title || card.text)
+                .map(({ Icon, title, text }, i) => (
+                  <div
+                    key={i}
+                    className="group rounded-xl border border-gray-200 bg-white p-7 shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+                      <Icon size={22} />
+                    </span>
+                    <h3 className="mt-5 text-lg font-extrabold text-gray-900">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">{text}</p>
+                  </div>
+                ))}
             </div>
-            <div className="group rounded-xl border border-gray-200 bg-white p-7 shadow-sm transition-shadow hover:shadow-md">
-              <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                <Target size={22} />
-              </span>
-              <h3 className="mt-5 text-lg font-extrabold text-gray-900">Our Mission</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">
-                To be a one-stop uniform partner for schools, hospitals, corporates and industries — manufacturing
-                efficiently, pricing fairly, and delivering uniforms our clients are genuinely happy to wear.
-              </p>
-            </div>
-          </div>
-        </Container>
-      </section>
+          </Container>
+        </section>
+      )}
 
       {/* Our Values */}
-      <section className="py-16">
-        <Container>
-          <SectionHeading title="Our Values" />
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {VALUES.map(({ Icon, title, text }) => (
-              <div
-                key={title}
-                className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                  <Icon size={20} />
-                </span>
-                <h4 className="mt-4 text-base font-extrabold text-gray-900">{title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
+      {values?.content?.items?.length > 0 && (
+        <section className="py-16">
+          <Container>
+            <SectionHeading title={values.title || "Our Values"} />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {values.content.items.map((item, i) => {
+                const { Icon } = CONTENT_ICONS[item.icon] || CONTENT_ICONS.Star;
+                return (
+                  <div
+                    key={i}
+                    className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-gray-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+                      <Icon size={20} />
+                    </span>
+                    <h4 className="mt-4 text-base font-extrabold text-gray-900">{item.title}</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Get a Quote CTA */}
       <section className="border-t border-gray-100 bg-gray-50 py-14">
