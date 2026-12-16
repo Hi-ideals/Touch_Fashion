@@ -135,13 +135,7 @@ export default function Settings() {
           </FormField>
         </Section>
 
-        <Section title="Footer Call-to-Action">
-          <FormField label="CTA Title">
-            <input {...register("footerCtaTitle")} className="form-input" />
-          </FormField>
-          <FormField label="CTA Subtitle">
-            <input {...register("footerCtaSubtitle")} className="form-input" />
-          </FormField>
+        <Section title="Footer">
           <FormField label="Footer Tagline" full>
             <input {...register("footerTagline")} className="form-input" />
           </FormField>
