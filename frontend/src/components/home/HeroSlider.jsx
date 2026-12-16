@@ -75,8 +75,8 @@ export default function HeroSlider({ slides }) {
 
       {/* Category ticker: static badge strip synced to the active slide, plus counter + nav */}
       {slides.length > 1 && (
-        <div className="relative flex items-stretch border-t-2 border-transparent bg-[#121212]">
-          {/* The red rule draws itself from left to right when the page loads. */}
+        <div className="relative flex items-stretch border-t-2 border-brand-500/25 bg-[#121212]">
+          {/* A red sweep runs left to right along a faint red rule. */}
           <span aria-hidden="true" className="draw-line pointer-events-none absolute inset-x-0 -top-0.5 z-10 h-0.5 bg-brand-500" />
           <div className="scrollbar-hide flex flex-1 justify-center overflow-x-auto">
             {hasBadges ? (
