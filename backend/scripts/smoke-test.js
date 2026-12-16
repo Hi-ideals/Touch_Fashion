@@ -55,7 +55,7 @@ async function main() {
   });
 
   let adminToken;
-  await check("POST /api/admin/login (seed SUPER_ADMIN)", async () => {
+  await check("POST /api/admin/login (seed admin)", async () => {
     const res = await fetch(`${BASE}/api/admin/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

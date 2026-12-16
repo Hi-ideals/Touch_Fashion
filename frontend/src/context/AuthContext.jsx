@@ -32,13 +32,8 @@ export function AuthProvider({ children }) {
     setAdmin(null);
   }, []);
 
-  const hasRole = useCallback(
-    (...roles) => !!admin && (admin.role === "SUPER_ADMIN" || roles.includes(admin.role)),
-    [admin]
-  );
-
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout, hasRole }}>
+    <AuthContext.Provider value={{ admin, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

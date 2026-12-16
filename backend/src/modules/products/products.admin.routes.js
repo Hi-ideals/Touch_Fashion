@@ -2,12 +2,12 @@ const express = require("express");
 const router = express.Router();
 const ctrl = require("./products.admin.controller");
 const bulkImportCtrl = require("./products.bulkImport.controller");
-const { requireAuth, requireRole } = require("../../shared/middleware/auth");
+const { requireAuth } = require("../../shared/middleware/auth");
 const { validateBody } = require("../../shared/middleware/validate");
 const { bulkImportUpload } = require("../../shared/middleware/upload");
 const { productSchema } = require("./products.schema");
 
-router.use(requireAuth, requireRole("ADMIN", "EDITOR"));
+router.use(requireAuth);
 
 // Placed before the "/:id" routes below so "bulk-import" is never read as an id.
 router.get("/bulk-import/template", bulkImportCtrl.downloadTemplate);

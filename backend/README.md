@@ -1,12 +1,12 @@
 # Touch Fashion — Backend API
 
-Node.js + Express + PostgreSQL (Prisma ORM) REST API powering the Touch Fashion website: public content endpoints (categories, products, hero slides, testimonials, FAQs, blog, settings), a bulk-quote enquiry form, and a role-based admin panel API.
+Node.js + Express + PostgreSQL (Prisma ORM) REST API powering the Touch Fashion website: public content endpoints (categories, products, hero slides, testimonials, FAQs, blog, settings), a bulk-quote enquiry form, and an admin panel API.
 
 ## Stack
 
 - Node.js + Express 5
 - PostgreSQL via Prisma ORM
-- JWT auth with role-based access control (RBAC)
+- JWT auth (one admin role)
 - bcryptjs for password hashing, zod for request validation
 - multer for image uploads, nodemailer for enquiry email alerts
 
@@ -32,17 +32,21 @@ npm run smoke
 - Settings with **placeholder** Touch Fashion contact details — update via the admin panel or directly before going live.
 - 9 categories and ~347 products, using **temporary placeholder images** downloaded from a competitor reference site for layout purposes only. Replace with Touch Fashion's own product photography before launch.
 - 3 clearly-labelled **sample/fictional** testimonials — replace with real customer quotes.
-- One `SUPER_ADMIN` account: `admin@touchfashion.in` / `ChangeMe123!` — **change this password immediately** in any shared/deployed environment.
+- One admin account, `admin@touchfashion.com` (password in `prisma/seed.js`) — **change it** in any shared or deployed environment.
 
-## Roles (RBAC)
+Do not run the seed on a live site: it overwrites content that was edited in the admin panel.
 
-| Role | Can manage |
-|---|---|
-| `SUPER_ADMIN` | Everything, including creating/editing other admin accounts |
-| `ADMIN` | Products, categories, hero slides, testimonials, pages, FAQs, blog, settings, enquiries |
-| `EDITOR` | Products, FAQs, blog only (no settings, no enquiries, no user management) |
+## Admin accounts
 
-Enforced server-side per-route via `requireAuth` + `requireRole(...)` middleware (`src/middleware/auth.js`) — not just hidden in the UI.
+There is one role, **Admin**, with access to everything. Accounts are managed on the server, not in the panel:
+
+```bash
+node scripts/set-admin.js                    # list accounts
+node scripts/set-admin.js <email>            # create an account, or reset its password
+node scripts/set-admin.js <email> --disable  # stop an account signing in
+```
+
+With Docker, put `docker compose exec backend` in front of each command.
 
 ## Public API
 

@@ -8,9 +8,7 @@ datasource db {
 }
 
 enum AdminRole {
-  SUPER_ADMIN
   ADMIN
-  EDITOR
 }
 
 enum EnquiryStatus {
@@ -24,7 +22,7 @@ model AdminUser {
   name         String
   email        String    @unique
   passwordHash String
-  role         AdminRole @default(EDITOR)
+  role         AdminRole @default(ADMIN)
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())

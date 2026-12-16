@@ -57,16 +57,15 @@ function QuickAction({ icon: Icon, label, to, gradient }) {
 }
 
 export default function Dashboard() {
-  const { admin, hasRole } = useAuth();
-  const isAdmin = hasRole("ADMIN");
+  const { admin } = useAuth();
 
   const { data: products } = useQuery({ queryKey: ["admin", "products"], queryFn: () => productsApi.list() });
-  const { data: categories } = useQuery({ queryKey: ["admin", "categories"], queryFn: categoriesApi.list, enabled: isAdmin });
+  const { data: categories } = useQuery({ queryKey: ["admin", "categories"], queryFn: categoriesApi.list });
   const { data: blogPosts } = useQuery({ queryKey: ["admin", "blog"], queryFn: blogApi.list });
   const { data: faqs } = useQuery({ queryKey: ["admin", "faqs"], queryFn: faqsApi.list });
-  const { data: heroSlides } = useQuery({ queryKey: ["admin", "hero-slides"], queryFn: heroSlidesApi.list, enabled: isAdmin });
-  const { data: testimonials } = useQuery({ queryKey: ["admin", "testimonials"], queryFn: testimonialsApi.list, enabled: isAdmin });
-  const { data: enquiries } = useQuery({ queryKey: ["admin", "enquiries"], queryFn: enquiriesApi.list, enabled: isAdmin });
+  const { data: heroSlides } = useQuery({ queryKey: ["admin", "hero-slides"], queryFn: heroSlidesApi.list });
+  const { data: testimonials } = useQuery({ queryKey: ["admin", "testimonials"], queryFn: testimonialsApi.list });
+  const { data: enquiries } = useQuery({ queryKey: ["admin", "enquiries"], queryFn: enquiriesApi.list });
 
   const newEnquiries = enquiries?.filter((e) => e.status === "NEW").length;
 
@@ -75,13 +74,13 @@ export default function Dashboard() {
   // rainbow of colors per card.
   const stats = [
     { icon: Shirt, label: "Products", value: products?.length, to: "/admin/products", gradient: "from-brand-500 to-brand-700" },
-    { icon: Tags, label: "Categories", value: categories?.length, to: "/admin/categories", gradient: "from-accent-500 to-accent-700", adminOnly: true },
+    { icon: Tags, label: "Categories", value: categories?.length, to: "/admin/categories", gradient: "from-accent-500 to-accent-700" },
     { icon: Newspaper, label: "Blog Posts", value: blogPosts?.length, to: "/admin/blog", gradient: "from-brand-400 to-brand-600" },
     { icon: HelpCircle, label: "FAQs", value: faqs?.length, to: "/admin/faqs", gradient: "from-accent-400 to-accent-600" },
-    { icon: GalleryHorizontal, label: "Hero Slides", value: heroSlides?.length, to: "/admin/hero-slides", gradient: "from-brand-600 to-brand-800", adminOnly: true },
-    { icon: MessageSquareQuote, label: "Testimonials", value: testimonials?.length, to: "/admin/testimonials", gradient: "from-accent-500 to-brand-600", adminOnly: true },
-    { icon: Inbox, label: "New Enquiries", value: newEnquiries, to: "/admin/enquiries", gradient: "from-brand-700 to-brand-900", adminOnly: true },
-  ].filter((s) => !s.adminOnly || isAdmin);
+    { icon: GalleryHorizontal, label: "Hero Slides", value: heroSlides?.length, to: "/admin/hero-slides", gradient: "from-brand-600 to-brand-800" },
+    { icon: MessageSquareQuote, label: "Testimonials", value: testimonials?.length, to: "/admin/testimonials", gradient: "from-accent-500 to-brand-600" },
+    { icon: Inbox, label: "New Enquiries", value: newEnquiries, to: "/admin/enquiries", gradient: "from-brand-700 to-brand-900" },
+  ];
 
   return (
     <div>
@@ -105,7 +104,7 @@ export default function Dashboard() {
         <QuickAction icon={Plus} label="Add a Product" to="/admin/products" gradient="from-brand-500 to-brand-700" />
         <QuickAction icon={UploadCloud} label="Bulk Import Products" to="/admin/products" gradient="from-accent-500 to-accent-700" />
         <QuickAction icon={Newspaper} label="Write a Blog Post" to="/admin/blog" gradient="from-brand-400 to-brand-600" />
-        {isAdmin && <QuickAction icon={Inbox} label="Review Enquiries" to="/admin/enquiries" gradient="from-brand-700 to-brand-900" />}
+        <QuickAction icon={Inbox} label="Review Enquiries" to="/admin/enquiries" gradient="from-brand-700 to-brand-900" />
       </div>
     </div>
   );

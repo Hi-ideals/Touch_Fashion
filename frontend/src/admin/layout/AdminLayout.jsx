@@ -7,10 +7,7 @@ import BrandLogo from "../../components/ui/BrandLogo";
 import { navItems } from "./navItems";
 import Toaster from "../components/Toaster";
 
-const ROLE_LABEL = { SUPER_ADMIN: "Admin", ADMIN: "Admin", EDITOR: "Editor" };
-
 function SidebarContent({ onNavigate, onClose }) {
-  const { hasRole } = useAuth();
   const { data: settings } = useSettings();
 
   return (
@@ -37,9 +34,7 @@ function SidebarContent({ onNavigate, onClose }) {
       </div>
 
       <nav className="scrollbar-hide relative flex-1 space-y-1.5 overflow-y-auto px-3 py-6">
-        {navItems
-          .filter((item) => item.roles === null || hasRole(...item.roles))
-          .map((item) => (
+        {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -91,7 +86,7 @@ function ProfileMenu() {
         </span>
         <span className="hidden text-left sm:block">
           <span className="block text-sm font-bold leading-tight text-gray-900">{admin?.name}</span>
-          <span className="block text-xs font-medium text-gray-500">{ROLE_LABEL[admin?.role] || admin?.role}</span>
+          <span className="block text-xs font-medium text-gray-500">Admin</span>
         </span>
         <ChevronDown size={16} className={`text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -100,7 +95,7 @@ function ProfileMenu() {
         <div className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white py-1.5 shadow-xl">
           <div className="border-b border-gray-100 px-3.5 py-2.5 sm:hidden">
             <p className="truncate text-sm font-bold text-gray-900">{admin?.name}</p>
-            <p className="text-xs font-medium text-gray-500">{ROLE_LABEL[admin?.role] || admin?.role}</p>
+            <p className="text-xs font-medium text-gray-500">Admin</p>
           </div>
           <button
             onClick={logout}

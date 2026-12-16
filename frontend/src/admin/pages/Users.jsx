@@ -10,18 +10,14 @@ import FormField from "../components/FormField";
 import { usersApi } from "../../api/admin";
 import { useAuth } from "../../context/AuthContext";
 
-const ROLES = ["EDITOR", "ADMIN", "SUPER_ADMIN"];
-
 const createSchema = z.object({
   name: z.string().trim().min(1, "Required"),
   email: z.string().trim().email("Invalid email"),
   password: z.string().min(8, "At least 8 characters"),
-  role: z.enum(ROLES),
 });
 
 const editSchema = z.object({
   name: z.string().trim().min(1, "Required"),
-  role: z.enum(ROLES),
   isActive: z.boolean(),
   password: z.string().min(8, "At least 8 characters").optional().or(z.literal("")),
 });
@@ -31,7 +27,7 @@ function CreateUserForm({ onSubmit, onCancel, saving, serverError }) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(createSchema), defaultValues: { role: "EDITOR" } });
+  } = useForm({ resolver: zodResolver(createSchema) });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4">
@@ -43,15 +39,6 @@ function CreateUserForm({ onSubmit, onCancel, saving, serverError }) {
       </FormField>
       <FormField label="Password *" error={errors.password} hint="At least 8 characters">
         <input {...register("password")} type="password" className="form-input" />
-      </FormField>
-      <FormField label="Role *" error={errors.role}>
-        <select {...register("role")} className="form-input">
-          {ROLES.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
       </FormField>
 
       {serverError && <p className="text-sm text-red-600">{serverError}</p>}
@@ -75,7 +62,7 @@ function EditUserForm({ item, isSelf, onSubmit, onCancel, saving, serverError })
     formState: { errors },
   } = useForm({
     resolver: zodResolver(editSchema),
-    defaultValues: { name: item.name, role: item.role, isActive: item.isActive, password: "" },
+    defaultValues: { name: item.name, isActive: item.isActive, password: "" },
   });
 
   return (
@@ -84,15 +71,6 @@ function EditUserForm({ item, isSelf, onSubmit, onCancel, saving, serverError })
         <input {...register("name")} className="form-input" />
       </FormField>
       <p className="text-xs text-gray-400">Email: {item.email} (cannot be changed)</p>
-      <FormField label="Role *" error={errors.role} hint={isSelf ? "You cannot change your own role." : undefined}>
-        <select {...register("role")} disabled={isSelf} className="form-input disabled:bg-gray-50 disabled:text-gray-400">
-          {ROLES.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
-      </FormField>
       <FormField>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" {...register("isActive")} disabled={isSelf} className="h-4 w-4 rounded border-gray-300" />
@@ -166,13 +144,6 @@ export default function Users() {
         columns={[
           { key: "name", label: "Name" },
           { key: "email", label: "Email" },
-          {
-            key: "role",
-            label: "Role",
-            render: (r) => (
-              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{r.role}</span>
-            ),
-          },
           {
             key: "isActive",
             label: "Status",

@@ -25,7 +25,6 @@ import Blog from "./admin/pages/Blog";
 import PagesAdmin from "./admin/pages/PagesAdmin";
 import Enquiries from "./admin/pages/Enquiries";
 import Settings from "./admin/pages/Settings";
-import Users from "./admin/pages/Users";
 
 function ComingSoon() {
   return <p className="text-sm text-gray-500">This section is coming soon.</p>;
@@ -61,69 +60,33 @@ function App() {
         <Route path="products" element={<Products />} />
         <Route
           path="categories"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <Categories />
-            </ProtectedRoute>
-          }
+          element={<Categories />}
         />
         <Route
           path="hero-slides"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <HeroSlides />
-            </ProtectedRoute>
-          }
+          element={<HeroSlides />}
         />
         <Route
           path="clients"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <Clients />
-            </ProtectedRoute>
-          }
+          element={<Clients />}
         />
         <Route
           path="testimonials"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <Testimonials />
-            </ProtectedRoute>
-          }
+          element={<Testimonials />}
         />
         <Route path="blog" element={<Blog />} />
         <Route path="faqs" element={<Faqs />} />
         <Route
           path="pages"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <PagesAdmin />
-            </ProtectedRoute>
-          }
+          element={<PagesAdmin />}
         />
         <Route
           path="enquiries"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <Enquiries />
-            </ProtectedRoute>
-          }
+          element={<Enquiries />}
         />
         <Route
           path="settings"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="users"
-          element={
-            <ProtectedRoute roles={["SUPER_ADMIN"]}>
-              <Users />
-            </ProtectedRoute>
-          }
+          element={<Settings />}
         />
         <Route path="*" element={<ComingSoon />} />
       </Route>

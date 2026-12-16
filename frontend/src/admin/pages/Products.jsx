@@ -107,8 +107,6 @@ export default function Products() {
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
 
-  // Public (not /api/admin/categories) so EDITOR - who can manage products but
-  // not categories - can still see the list to assign products to a category.
   const { data: categories } = useCategories();
 
   const { data: products, isLoading } = useQuery({

@@ -10,23 +10,18 @@ import {
   FileText,
   Settings,
   Inbox,
-  Users,
 } from "lucide-react";
 
-// roles: null = visible to any logged-in admin. Otherwise one of these roles
-// (or SUPER_ADMIN, which always passes) is required - mirrors the backend's
-// requireRole checks on the matching /api/admin/* routes.
 export const navItems = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, roles: null, end: true },
-  { to: "/admin/products", label: "Products", icon: Shirt, roles: ["ADMIN", "EDITOR"] },
-  { to: "/admin/categories", label: "Categories", icon: Tags, roles: ["ADMIN"] },
-  { to: "/admin/hero-slides", label: "Hero Slides", icon: GalleryHorizontal, roles: ["ADMIN"] },
-  { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote, roles: ["ADMIN"] },
-  { to: "/admin/clients", label: "Clients", icon: Building2, roles: ["ADMIN"] },
-  { to: "/admin/blog", label: "Blog", icon: Newspaper, roles: ["ADMIN", "EDITOR"] },
-  { to: "/admin/faqs", label: "FAQs", icon: HelpCircle, roles: ["ADMIN", "EDITOR"] },
-  { to: "/admin/pages", label: "Page Content", icon: FileText, roles: ["ADMIN"] },
-  { to: "/admin/enquiries", label: "Enquiries", icon: Inbox, roles: ["ADMIN"] },
-  { to: "/admin/settings", label: "Settings", icon: Settings, roles: ["ADMIN"] },
-  { to: "/admin/users", label: "Admin Users", icon: Users, roles: ["SUPER_ADMIN"] },
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/admin/products", label: "Products", icon: Shirt },
+  { to: "/admin/categories", label: "Categories", icon: Tags },
+  { to: "/admin/hero-slides", label: "Hero Slides", icon: GalleryHorizontal },
+  { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+  { to: "/admin/clients", label: "Clients", icon: Building2 },
+  { to: "/admin/blog", label: "Blog", icon: Newspaper },
+  { to: "/admin/faqs", label: "FAQs", icon: HelpCircle },
+  { to: "/admin/pages", label: "Page Content", icon: FileText },
+  { to: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
 ];

@@ -11,14 +11,14 @@ exports.list = asyncHandler(async (req, res) => {
 });
 
 exports.create = asyncHandler(async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password } = req.body;
 
   const existing = await prisma.adminUser.findUnique({ where: { email } });
   if (existing) throw new ApiError(409, "An admin with this email already exists");
 
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await prisma.adminUser.create({
-    data: { name, email, passwordHash, role },
+    data: { name, email, passwordHash, role: "ADMIN" },
     select: SAFE_FIELDS,
   });
   res.status(201).json(user);
@@ -26,15 +26,14 @@ exports.create = asyncHandler(async (req, res) => {
 
 exports.update = asyncHandler(async (req, res) => {
   const id = Number(req.params.id);
-  const { name, role, isActive, password } = req.body;
+  const { name, isActive, password } = req.body;
 
-  if (id === req.admin.id && (role || isActive === false)) {
-    throw new ApiError(400, "You cannot change your own role or deactivate yourself");
+  if (id === req.admin.id && isActive === false) {
+    throw new ApiError(400, "You cannot deactivate yourself");
   }
 
   const data = {};
   if (name !== undefined) data.name = name;
-  if (role !== undefined) data.role = role;
   if (isActive !== undefined) data.isActive = isActive;
   if (password) data.passwordHash = await bcrypt.hash(password, 10);
 

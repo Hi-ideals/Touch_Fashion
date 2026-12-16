@@ -2,13 +2,13 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../../shared/lib/prisma");
 const { buildCrud } = require("../../shared/utils/crudFactory");
-const { requireAuth, requireRole } = require("../../shared/middleware/auth");
+const { requireAuth } = require("../../shared/middleware/auth");
 const { validateBody } = require("../../shared/middleware/validate");
 const { blogPostSchema } = require("./blog.schema");
 
 const crud = buildCrud(prisma.blogPost, { orderBy: "publishedAt", notFoundMessage: "Blog post not found" });
 
-router.use(requireAuth, requireRole("ADMIN", "EDITOR"));
+router.use(requireAuth);
 
 router.get("/", crud.list);
 router.get("/:id", crud.getOne);

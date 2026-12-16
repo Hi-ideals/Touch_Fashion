@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../../shared/lib/prisma");
 const { buildCrud } = require("../../shared/utils/crudFactory");
-const { requireAuth, requireRole } = require("../../shared/middleware/auth");
+const { requireAuth } = require("../../shared/middleware/auth");
 const { validateBody } = require("../../shared/middleware/validate");
 const { categorySchema } = require("./categories.schema");
 const ApiError = require("../../shared/utils/ApiError");
@@ -10,7 +10,7 @@ const asyncHandler = require("../../shared/utils/asyncHandler");
 
 const crud = buildCrud(prisma.category, { notFoundMessage: "Category not found" });
 
-router.use(requireAuth, requireRole("ADMIN"));
+router.use(requireAuth);
 
 router.get("/", crud.list);
 router.get("/:id", crud.getOne);

@@ -34,21 +34,4 @@ async function requireAuth(req, res, next) {
   }
 }
 
-/**
- * Role-based access control.
- * Usage: requireRole("SUPER_ADMIN", "ADMIN")
- * SUPER_ADMIN implicitly passes every check regardless of the list given.
- */
-function requireRole(...allowedRoles) {
-  return function (req, res, next) {
-    if (!req.admin) {
-      return next(new ApiError(401, "Not authenticated"));
-    }
-    if (req.admin.role === "SUPER_ADMIN" || allowedRoles.includes(req.admin.role)) {
-      return next();
-    }
-    return next(new ApiError(403, "You do not have permission to perform this action"));
-  };
-}
-
-module.exports = { requireAuth, requireRole };
+module.exports = { requireAuth };

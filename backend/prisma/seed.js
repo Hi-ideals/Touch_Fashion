@@ -301,10 +301,10 @@ async function seedAdmin() {
       name: "Admin",
       email,
       passwordHash,
-      role: "SUPER_ADMIN",
+      role: "ADMIN",
     },
   });
-  console.log(`Seeded SUPER_ADMIN -> email: ${email}  password: ${plainPassword}  (CHANGE THIS before production)`);
+  console.log(`Seeded admin -> email: ${email}  password: ${plainPassword}  (CHANGE THIS before production)`);
 }
 
 async function main() {
