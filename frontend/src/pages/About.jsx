@@ -8,6 +8,7 @@ import Breadcrumb from "../components/ui/Breadcrumb";
 import Spinner from "../components/ui/Spinner";
 import WhyChooseUs from "../components/home/WhyChooseUs";
 import ClientsSection from "../components/home/ClientsSection";
+import VideoSection from "../components/about/VideoSection";
 import { getPage } from "../api/public";
 import { imageUrl } from "../api/client";
 import { useSettings } from "../hooks/usePublicData";
@@ -31,6 +32,10 @@ export default function About() {
   const { data: valuesPage } = useQuery({
     queryKey: ["pages", "values"],
     queryFn: () => getPage("values"),
+  });
+  const { data: videosPage } = useQuery({
+    queryKey: ["pages", "videos"],
+    queryFn: () => getPage("videos"),
   });
   const { data: settings } = useSettings();
   const waUrl = whatsappUrl(settings, "Hi, I'd like a quote for bulk uniforms");
@@ -82,6 +87,8 @@ export default function About() {
           </div>
         </Container>
       </section>
+
+      <VideoSection page={videosPage} />
 
       <WhyChooseUs page={whyChooseUsPage} />
       <ClientsSection />

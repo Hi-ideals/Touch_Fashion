@@ -8,10 +8,12 @@ import FormField from "../components/FormField";
 import { pagesApi } from "../../api/admin";
 import { CONTENT_ICONS } from "../../lib/contentIcons";
 import { ABOUT_DEFAULTS } from "../../lib/aboutDefaults";
+import { youtubeId } from "../../lib/youtube";
 
 // The content blocks the website actually displays.
 const BLOCKS = [
   { key: "about", name: "About Us page", defaultTitle: "About Touch Fashion" },
+  { key: "videos", name: "Our Videos (About page)", defaultTitle: "Our Videos", defaultContent: { items: [] } },
   { key: "whyChooseUs", name: "Why Choose Us (Home and About)", defaultTitle: "Why Choose Touch Fashion" },
   {
     key: "visionMission",
@@ -205,7 +207,47 @@ function VisionMissionFields({ content, setContent }) {
   });
 }
 
+function VideosFields({ content, setContent }) {
+  return (
+    <Repeater
+      label="YouTube videos"
+      hint="Paste the link from YouTube. The section stays hidden until you add one."
+      itemName="Video"
+      items={content.items}
+      onChange={(items) => setContent({ ...content, items })}
+      blank={{ url: "", title: "" }}
+    >
+      {(video, set) => {
+        const id = youtubeId(video.url);
+        const invalid = video.url.trim() && !id;
+        return (
+          <div className="space-y-3">
+            <FormField
+              label="YouTube link"
+              error={invalid ? { message: "This is not a YouTube video link." } : null}
+            >
+              <input
+                value={video.url}
+                onChange={(e) => set("url", e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="form-input"
+              />
+            </FormField>
+            <FormField label="Caption (optional)">
+              <input value={video.title} onChange={(e) => set("title", e.target.value)} className="form-input" />
+            </FormField>
+            {id && (
+              <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="Video preview" className="w-48 rounded-lg" />
+            )}
+          </div>
+        );
+      }}
+    </Repeater>
+  );
+}
+
 const FIELDS = {
+  videos: VideosFields,
   about: AboutFields,
   whyChooseUs: WhyChooseUsFields,
   visionMission: VisionMissionFields,
@@ -226,6 +268,9 @@ function toForm(key, content = {}) {
     return { vision: card(content.vision), mission: card(content.mission) };
   }
   if (key === "values") return { items: content.items || [] };
+  if (key === "videos") {
+    return { items: (content.items || []).map((v) => ({ url: v.url || "", title: v.title || "" })) };
+  }
   return { subtitle: content.subtitle || "", items: content.items || [] };
 }
 
@@ -246,16 +291,26 @@ function toContent(key, form, original = {}) {
   }
   if (key === "visionMission") return { ...original, ...form };
   if (key === "values") return { ...original, items: filledCards() };
+  if (key === "videos") {
+    const items = form.items.map((v) => ({ url: v.url.trim(), title: v.title.trim() })).filter((v) => v.url);
+    return { ...original, items };
+  }
   return { ...original, subtitle: form.subtitle.trim(), items: filledCards() };
 }
 
 function PageForm({ block, onSubmit, onCancel, saving, serverError }) {
   const [title, setTitle] = useState(block.title);
   const [content, setContent] = useState(() => toForm(block.key, block.content));
+  const [formError, setFormError] = useState("");
   const Fields = FIELDS[block.key];
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (block.key === "videos" && content.items.some((v) => v.url.trim() && !youtubeId(v.url))) {
+      setFormError("Fix or remove the links that are not YouTube videos.");
+      return;
+    }
+    setFormError("");
     onSubmit(block.key, { title: title.trim(), content: toContent(block.key, content, block.content) });
   };
 
@@ -267,7 +322,7 @@ function PageForm({ block, onSubmit, onCancel, saving, serverError }) {
 
       <Fields content={content} setContent={setContent} />
 
-      {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+      {(formError || serverError) && <p className="text-sm text-red-600">{formError || serverError}</p>}
 
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
