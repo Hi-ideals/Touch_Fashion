@@ -213,3 +213,21 @@ model Enquiry {
 
   @@map("enquiries")
 }
+
+enum GalleryType {
+  PHOTO
+  VIDEO
+}
+
+model GalleryItem {
+  id        Int         @id @default(autoincrement())
+  type      GalleryType @default(PHOTO)
+  image     String?
+  videoUrl  String?
+  title     String?
+  sortOrder Int         @default(0)
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  @@map("gallery_items")
+}

@@ -10,6 +10,7 @@ import {
   FileText,
   Settings,
   Inbox,
+  Images,
 } from "lucide-react";
 
 export const navItems = [
@@ -18,6 +19,7 @@ export const navItems = [
   { to: "/admin/categories", label: "Categories", icon: Tags },
   { to: "/admin/hero-slides", label: "Hero Slides", icon: GalleryHorizontal },
   { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+  { to: "/admin/gallery", label: "Gallery", icon: Images },
   { to: "/admin/clients", label: "Clients", icon: Building2 },
   { to: "/admin/blog", label: "Blog", icon: Newspaper },
   { to: "/admin/faqs", label: "FAQs", icon: HelpCircle },

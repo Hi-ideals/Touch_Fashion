@@ -13,6 +13,7 @@ router.use("/products", require("../modules/products/products.routes"));
 router.use("/hero-slides", require("../modules/heroSlides/heroSlides.routes"));
 router.use("/testimonials", require("../modules/testimonials/testimonials.routes"));
 router.use("/clients", require("../modules/clients/clients.routes"));
+router.use("/gallery", require("../modules/gallery/gallery.routes"));
 router.use("/pages", require("../modules/pages/pages.routes"));
 router.use("/faqs", require("../modules/faqs/faqs.routes"));
 router.use("/blog", require("../modules/blog/blog.routes"));

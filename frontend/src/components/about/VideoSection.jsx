@@ -1,5 +1,6 @@
 import Container from "../ui/Container";
 import SectionHeading from "../ui/SectionHeading";
+import YouTubeEmbed from "../ui/YouTubeEmbed";
 import { youtubeId } from "../../lib/youtube";
 
 /** YouTube videos added under Admin > Page Content. Hidden while there are none. */
@@ -25,17 +26,7 @@ export default function VideoSection({ page }) {
         <div className={`grid gap-6 ${layout}`}>
           {videos.map((video, i) => (
             <figure key={`${video.id}-${i}`}>
-              <div className="aspect-video overflow-hidden rounded-xl bg-gray-900 shadow-md">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
-                  title={video.title || `Video ${i + 1}`}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  className="h-full w-full border-0"
-                />
-              </div>
+              <YouTubeEmbed id={video.id} title={video.title || `Video ${i + 1}`} />
               {video.title && (
                 <figcaption className="mt-3 text-center text-sm font-bold text-gray-800">{video.title}</figcaption>
               )}

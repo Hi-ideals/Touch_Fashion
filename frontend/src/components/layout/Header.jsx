@@ -90,7 +90,7 @@ export default function Header() {
           )}
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-8">
           <NavItem to="/" end>
             Home
           </NavItem>
@@ -127,6 +127,9 @@ export default function Header() {
             )}
           </div>
 
+          <NavItem to="/gallery">
+            Gallery
+          </NavItem>
           <NavItem to="/blog">
             Blog
           </NavItem>
@@ -195,6 +198,9 @@ export default function Header() {
               </div>
             </details>
 
+            <NavLink to="/gallery" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
+              Gallery
+            </NavLink>
             <NavLink to="/blog" className={mobileNavLinkClass} onClick={() => setMobileOpen(false)}>
               Blog
             </NavLink>

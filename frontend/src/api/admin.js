@@ -21,6 +21,7 @@ export const heroSlidesApi = resource("hero-slides");
 export const testimonialsApi = resource("testimonials");
 export const clientsApi = resource("clients");
 export const faqsApi = resource("faqs");
+export const galleryApi = resource("gallery");
 export const blogApi = resource("blog");
 
 export const productsApi = {

@@ -9,6 +9,8 @@ import ProductPage from "./pages/ProductPage";
 import BlogList from "./pages/BlogList";
 import BlogPost from "./pages/BlogPost";
 import Contact from "./pages/Contact";
+import Gallery from "./pages/Gallery";
+import GalleryAdmin from "./admin/pages/Gallery";
 import NotFound from "./pages/NotFound";
 
 import AdminLayout from "./admin/layout/AdminLayout";
@@ -39,6 +41,7 @@ function App() {
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="faq" element={<Faq />} />
+        <Route path="gallery" element={<Gallery />} />
         <Route path="products/:categorySlug" element={<CategoryPage />} />
         <Route path="products/:categorySlug/:productSlug" element={<ProductPage />} />
         <Route path="blog" element={<BlogList />} />
@@ -76,6 +79,7 @@ function App() {
         />
         <Route path="blog" element={<Blog />} />
         <Route path="faqs" element={<Faqs />} />
+        <Route path="gallery" element={<GalleryAdmin />} />
         <Route
           path="pages"
           element={<PagesAdmin />}
