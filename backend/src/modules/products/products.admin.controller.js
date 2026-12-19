@@ -3,10 +3,15 @@ const asyncHandler = require("../../shared/utils/asyncHandler");
 const ApiError = require("../../shared/utils/ApiError");
 
 exports.list = asyncHandler(async (req, res) => {
-  const where = req.query.categoryId ? { categoryId: Number(req.query.categoryId) } : {};
+  let where = {};
+  if (req.query.categoryId) {
+    const id = Number(req.query.categoryId);
+    const subs = await prisma.category.findMany({ where: { parentId: id }, select: { id: true } });
+    where = { categoryId: { in: [id, ...subs.map((s) => s.id)] } };
+  }
   const products = await prisma.product.findMany({
     where,
-    include: { category: true },
+    include: { category: { include: { parent: true } } },
     orderBy: { sortOrder: "asc" },
   });
   res.json(products);
@@ -15,7 +20,7 @@ exports.list = asyncHandler(async (req, res) => {
 exports.getOne = asyncHandler(async (req, res) => {
   const product = await prisma.product.findUnique({
     where: { id: Number(req.params.id) },
-    include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
+    include: { category: { include: { parent: true } }, images: { orderBy: { sortOrder: "asc" } } },
   });
   if (!product) throw new ApiError(404, "Product not found");
   res.json(product);

@@ -12,18 +12,52 @@ const crud = buildCrud(prisma.category, { notFoundMessage: "Category not found" 
 
 router.use(requireAuth);
 
-router.get("/", crud.list);
+// Every category, main and sub, with how many products and sub-categories it has.
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const categories = await prisma.category.findMany({
+      include: { _count: { select: { products: true, children: true } } },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    });
+    res.json(categories);
+  })
+);
 router.get("/:id", crud.getOne);
-router.post("/", validateBody(categorySchema), crud.create);
-router.put("/:id", validateBody(categorySchema.partial()), crud.update);
+
+// There are two levels: a main category, and sub-categories under it.
+const checkParent = asyncHandler(async (req, res, next) => {
+  const { parentId } = req.body;
+  if (parentId === undefined || parentId === null) return next();
+
+  const id = req.params.id ? Number(req.params.id) : null;
+  if (id && parentId === id) throw new ApiError(422, "A category cannot be its own parent.");
+
+  const parent = await prisma.category.findUnique({ where: { id: parentId } });
+  if (!parent) throw new ApiError(422, "The main category was not found.");
+  if (parent.parentId) throw new ApiError(422, "Sub-categories can only be added under a main category.");
+
+  if (id && (await prisma.category.count({ where: { parentId: id } })) > 0) {
+    throw new ApiError(422, "This category has sub-categories, so it cannot become a sub-category itself.");
+  }
+  next();
+});
+
+router.post("/", validateBody(categorySchema), checkParent, crud.create);
+router.put("/:id", validateBody(categorySchema.partial()), checkParent, crud.update);
 
 // Deleting a category cascades to its products (schema: onDelete: Cascade),
-// so block it while products still exist instead of letting one click wipe
-// out an entire category's catalog by accident.
+// so block it while products or sub-categories still exist instead of letting
+// one click wipe out a whole catalog by accident.
 router.delete(
   "/:id",
   asyncHandler(async (req, res, next) => {
-    const productCount = await prisma.product.count({ where: { categoryId: Number(req.params.id) } });
+    const id = Number(req.params.id);
+    const subCount = await prisma.category.count({ where: { parentId: id } });
+    if (subCount > 0) {
+      throw new ApiError(409, `Cannot delete: this category still has ${subCount} sub-category(ies). Delete or move them first.`);
+    }
+    const productCount = await prisma.product.count({ where: { categoryId: id } });
     if (productCount > 0) {
       throw new ApiError(
         409,

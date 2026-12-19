@@ -19,10 +19,19 @@ const HEADERS = [
 ];
 
 exports.downloadTemplate = asyncHandler(async (req, res) => {
-  const categories = await prisma.category.findMany({
-    orderBy: { sortOrder: "asc" },
-    select: { slug: true, displayName: true },
+  const all = await prisma.category.findMany({
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true, slug: true, displayName: true, parentId: true },
   });
+  // Each main category is followed by its sub-categories, named "Main > Sub".
+  const categories = all
+    .filter((c) => !c.parentId)
+    .flatMap((main) => [
+      main,
+      ...all
+        .filter((c) => c.parentId === main.id)
+        .map((c) => ({ ...c, displayName: main.displayName + " > " + c.displayName })),
+    ]);
 
   const workbook = new ExcelJS.Workbook();
 

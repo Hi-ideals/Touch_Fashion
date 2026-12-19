@@ -11,6 +11,7 @@ import { getProduct } from "../api/public";
 import { imageUrl } from "../api/client";
 import { useSettings } from "../hooks/usePublicData";
 import { whatsappUrl } from "../lib/whatsapp";
+import { categoryLabel } from "../lib/categoryOptions";
 
 export default function ProductPage() {
   const { categorySlug, productSlug } = useParams();
@@ -36,7 +37,10 @@ export default function ProductPage() {
         <Breadcrumb
           items={[
             { label: "Home", to: "/" },
-            { label: product.category?.displayName, to: `/products/${categorySlug}` },
+            ...(product.category?.parent
+              ? [{ label: product.category.parent.displayName, to: `/products/${product.category.parent.slug}` }]
+              : []),
+            { label: product.category?.displayName, to: `/products/${product.category?.slug || categorySlug}` },
             { label: product.name },
           ]}
         />
@@ -69,7 +73,7 @@ export default function ProductPage() {
 
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-accent-600">
-              {product.category?.displayName}
+              {categoryLabel(product.category)}
             </span>
             <h1 className="mt-1.5 text-2xl font-black leading-tight text-gray-900 sm:text-3xl md:text-4xl">{product.name}</h1>
             <p className="mt-4 text-sm leading-relaxed text-gray-600 sm:text-base">{product.description}</p>

@@ -42,11 +42,17 @@ model Category {
   sortOrder   Int     @default(0)
   isActive    Boolean @default(true)
 
+  // A sub-category points at its main category; a main category has no parent.
+  parentId Int?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+
   products Product[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([parentId])
   @@map("categories")
 }
 

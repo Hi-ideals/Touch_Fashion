@@ -74,7 +74,7 @@ export default function Dashboard() {
   // rainbow of colors per card.
   const stats = [
     { icon: Shirt, label: "Products", value: products?.length, to: "/admin/products", gradient: "from-brand-500 to-brand-700" },
-    { icon: Tags, label: "Categories", value: categories?.length, to: "/admin/categories", gradient: "from-accent-500 to-accent-700" },
+    { icon: Tags, label: "Categories", value: categories?.filter((c) => !c.parentId).length, to: "/admin/categories", gradient: "from-accent-500 to-accent-700" },
     { icon: Newspaper, label: "Blog Posts", value: blogPosts?.length, to: "/admin/blog", gradient: "from-brand-400 to-brand-600" },
     { icon: HelpCircle, label: "FAQs", value: faqs?.length, to: "/admin/faqs", gradient: "from-accent-400 to-accent-600" },
     { icon: GalleryHorizontal, label: "Hero Slides", value: heroSlides?.length, to: "/admin/hero-slides", gradient: "from-brand-600 to-brand-800" },

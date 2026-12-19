@@ -7,6 +7,8 @@ const categorySchema = z.object({
   tagline: z.string().trim().max(80).optional().nullable(),
   description: z.string().trim().max(1000).optional().nullable(),
   image: z.string().trim().optional().nullable(),
+  // Empty or missing means a main category; otherwise the id of the main category above it.
+  parentId: z.preprocess((v) => (v === "" || v === undefined ? null : v), z.coerce.number().int().positive().nullable()).optional(),
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.coerce.boolean().optional(),
 });

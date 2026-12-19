@@ -13,10 +13,10 @@ import ProductGallery from "../components/ProductGallery";
 import BulkImportModal from "../components/BulkImportModal";
 import ImageLightbox from "../components/ImageLightbox";
 import Pagination from "../components/Pagination";
-import { productsApi } from "../../api/admin";
+import { productsApi, categoriesApi } from "../../api/admin";
 import { productFormSchema } from "../schemas";
 import { imageUrl } from "../../api/client";
-import { useCategories } from "../../hooks/usePublicData";
+import { categoryOptions, categoryLabel } from "../../lib/categoryOptions";
 
 function ProductForm({ item, categories, onSubmit, onCancel, saving, serverError }) {
   const {
@@ -40,7 +40,7 @@ function ProductForm({ item, categories, onSubmit, onCancel, saving, serverError
         <select {...register("categoryId")} className="form-input">
           {categories?.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.displayName}
+              {c.label}
             </option>
           ))}
         </select>
@@ -107,7 +107,8 @@ export default function Products() {
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
 
-  const { data: categories } = useCategories();
+  const { data: categoryList } = useQuery({ queryKey: ["admin", "categories"], queryFn: categoriesApi.list });
+  const categories = useMemo(() => categoryOptions(categoryList), [categoryList]);
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["admin", "products", categoryFilter],
@@ -202,12 +203,12 @@ export default function Products() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="form-input w-full sm:w-56"
+          className="form-input w-full sm:w-72"
         >
           <option value="">All categories</option>
           {categories?.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.displayName}
+              {c.label}
             </option>
           ))}
         </select>
@@ -250,7 +251,7 @@ export default function Products() {
             ),
           },
           { key: "name", label: "Name", render: (row) => <span className="font-semibold text-gray-900">{row.name}</span> },
-          { key: "category", label: "Category", render: (r) => <span className="text-accent-700">{r.category?.displayName}</span> },
+          { key: "category", label: "Category", render: (r) => <span className="text-accent-700">{categoryLabel(r.category)}</span> },
           { key: "minOrderQty", label: "Min. Order", render: (r) => <span className="font-semibold">{r.minOrderQty}</span> },
           {
             key: "isActive",

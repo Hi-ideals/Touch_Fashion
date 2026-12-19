@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Phone, Mail, ChevronDown } from "lucide-react";
+import { Menu, X, Phone, Mail, ChevronDown, ChevronRight } from "lucide-react";
 import Container from "../ui/Container";
 import { WhatsAppIcon } from "../ui/SocialIcons";
 import { useSettings, useCategories } from "../../hooks/usePublicData";
@@ -113,15 +113,32 @@ export default function Header() {
               }`}
             />
             {productsOpen && (
-              <div className="absolute left-0 top-full w-72 overflow-hidden rounded-xl border border-gray-100 bg-white py-2 shadow-xl">
+              <div className="absolute left-0 top-full w-72 rounded-xl border border-gray-100 bg-white py-2 shadow-xl">
                 {categories?.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/products/${cat.slug}`}
-                    className="block px-4 py-2.5 text-[15px] font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    {cat.displayName}
-                  </Link>
+                  <div key={cat.id} className="group/item relative">
+                    <Link
+                      to={`/products/${cat.slug}`}
+                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-[15px] font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700 group-hover/item:bg-brand-50 group-hover/item:text-brand-700"
+                    >
+                      {cat.displayName}
+                      {cat.children?.length > 0 && <ChevronRight size={15} className="shrink-0 text-gray-400" />}
+                    </Link>
+                    {cat.children?.length > 0 && (
+                      <div className="invisible absolute left-full top-0 z-10 w-64 pl-1 opacity-0 transition-opacity group-focus-within/item:visible group-focus-within/item:opacity-100 group-hover/item:visible group-hover/item:opacity-100">
+                        <div className="rounded-xl border border-gray-100 bg-white py-2 shadow-xl">
+                          {cat.children.map((child) => (
+                            <Link
+                              key={child.id}
+                              to={`/products/${child.slug}`}
+                              className="block px-4 py-2.5 text-[15px] font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                            >
+                              {child.displayName}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             )}
@@ -186,14 +203,29 @@ export default function Header() {
               <summary className="cursor-pointer text-base font-bold text-gray-700">Products</summary>
               <div className="mt-2 flex flex-col gap-1 pl-3">
                 {categories?.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/products/${cat.slug}`}
-                    className="py-2 text-sm font-semibold text-gray-600 hover:text-brand-700"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {cat.displayName}
-                  </Link>
+                  <div key={cat.id} className="flex flex-col">
+                    <Link
+                      to={`/products/${cat.slug}`}
+                      className="py-2 text-sm font-semibold text-gray-600 hover:text-brand-700"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {cat.displayName}
+                    </Link>
+                    {cat.children?.length > 0 && (
+                      <div className="mb-1 ml-2 flex flex-col border-l-2 border-gray-100 pl-3">
+                        {cat.children.map((child) => (
+                          <Link
+                            key={child.id}
+                            to={`/products/${child.slug}`}
+                            className="py-1.5 text-[13px] font-medium text-gray-500 hover:text-brand-700"
+                            onClick={() => setMobileOpen(false)}
+                          >
+                            {child.displayName}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             </details>

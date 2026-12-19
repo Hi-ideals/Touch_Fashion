@@ -11,6 +11,7 @@ export const categoryFormSchema = z.object({
   tagline: optionalText,
   description: optionalText,
   image: optionalText,
+  parentId: z.number().int().nullable().optional(),
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
 });
